@@ -4,14 +4,14 @@
   "spec": "Beast Mastery Hunter",
   "game": "retail",
   "season": "season-mn-2",
-  "verified_patch": "12.1.5",
-  "verified_at": "2026-11-12",
+  "verified_patch": "12.1.7",
+  "verified_at": "2026-12-07",
   "status": "verified",
   "scope": "Max-level PvE guide baseline; not personalized optimization.",
   "sources": [
     {
       "url": "https://www.method.gg/guides/beast-mastery-hunter/stats-races-and-consumables",
-      "updated": "2026-10-13"
+      "updated": "2026-12-03"
     },
     {
       "url": "https://murlok.io/hunter/beast-mastery/m+",

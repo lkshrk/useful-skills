@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-11-12T22:20:06.554213+00:00",
+  "captured_at": "2026-12-07T19:39:04.515627+00:00",
   "season": "season-mn-2",
   "sources": {
     "https://nether.wowhead.com/tooltip/item/240094": {
@@ -1259,8 +1259,8 @@
       ],
       "sha256": "05f0e3114e919ab616785686670c422d72c91f10d9fee374967a1e75c82ff49a",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/arcane-mage/stats-races-and-consumables": {
@@ -1270,8 +1270,8 @@
       ],
       "sha256": "d5ee95821aa39df59f84016f4f854f8115e5364e72ee7693ae73e4053cda2e05",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/arms-warrior/stats-races-and-consumables": {
@@ -1281,8 +1281,8 @@
       ],
       "sha256": "f7902e5bbd2d1d08ee6d0de54905cb910132f8dc35d94003827befd4f56bc574",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-25"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/assassination-rogue/stats-races-and-consumables": {
@@ -1292,8 +1292,8 @@
       ],
       "sha256": "edd1521e7a6d93810f211f5fdcbe5eec4e4020031358b134e239132069ab3ffa",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-18"
+        "patch": "12.1.7",
+        "updated": "2026-12-03"
       }
     },
     "https://www.method.gg/guides/augmentation-evoker/stats-races-and-consumables": {
@@ -1303,8 +1303,8 @@
       ],
       "sha256": "37b56ec011b474f9a89c592600511ce8860e25564e7e6224ea1deedbdc3f4b9e",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-07"
       }
     },
     "https://www.method.gg/guides/balance-druid/stats-races-and-consumables": {
@@ -1314,8 +1314,8 @@
       ],
       "sha256": "886bcd9920eed53c698b2a43bd759be6d50e8006f8c020df029d3983350a9d5b",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/beast-mastery-hunter/stats-races-and-consumables": {
@@ -1325,8 +1325,8 @@
       ],
       "sha256": "91afe517a72c685fcdc978d7fac1915d20b1c6c33d0aeef3d5f0c83ae3d5516b",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-03"
       }
     },
     "https://www.method.gg/guides/blood-death-knight/stats-races-and-consumables": {
@@ -1336,8 +1336,8 @@
       ],
       "sha256": "eaa591fb1e83d884356369775550c5a36b96cb9e2f695dfa5c066142de0c608b",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/brewmaster-monk/stats-races-and-consumables": {
@@ -1347,8 +1347,8 @@
       ],
       "sha256": "69cf62450805e76dcf054ef15abd84ad2a8e1fabd1f832a02bcc08cd9f6305fc",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/demonology-warlock/stats-races-and-consumables": {
@@ -1358,8 +1358,8 @@
       ],
       "sha256": "b8886e1749d14b94847222cd07d059cd338ea74f3d2c98f99642eca1a4c08eaf",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-07"
       }
     },
     "https://www.method.gg/guides/destruction-warlock/stats-races-and-consumables": {
@@ -1369,8 +1369,8 @@
       ],
       "sha256": "8897314def52d925017f6af14fd2d58044d4b126c1043a2da58139e467732646",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/devastation-evoker/stats-races-and-consumables": {
@@ -1380,8 +1380,8 @@
       ],
       "sha256": "dcc18440435d4419306c003ad64c5fa89579e657b28674f6816959b92da14d61",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-07"
       }
     },
     "https://www.method.gg/guides/devourer-demon-hunter/stats-races-and-consumables": {
@@ -1392,7 +1392,7 @@
       "sha256": "02e149ae59eb3fff15028fc46b29fdff0602a87d0bdd3f15420f0fa3d8ad406c",
       "meta": {
         "patch": "12.1.7",
-        "updated": "2026-11-30"
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/discipline-priest/stats-races-and-consumables": {
@@ -1402,8 +1402,8 @@
       ],
       "sha256": "988942a03338084e3f9b1856d8f0cd90e2c9cb1efc1df509871b64ed970228e1",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/elemental-shaman/stats-races-and-consumables": {
@@ -1414,7 +1414,7 @@
       "sha256": "87e3a3d66477725331ad61f4c9bed92963d831947ece0127bcad69addbcc77b4",
       "meta": {
         "patch": "12.1.7",
-        "updated": "2026-11-30"
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/enhancement-shaman/stats-races-and-consumables": {
@@ -1424,8 +1424,8 @@
       ],
       "sha256": "1f8dd8e414894b01c2fb21615ad38237c1f5f54cf7c8ed211ff19d715d0aaa40",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/feral-druid/stats-races-and-consumables": {
@@ -1435,8 +1435,8 @@
       ],
       "sha256": "b16a509076302cd5d1eb076e8f082dde8be8973588fd5b674d069f0c672c43f8",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-28"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/fire-mage/stats-races-and-consumables": {
@@ -1446,8 +1446,8 @@
       ],
       "sha256": "1f06332aa7bc23d052185364276694644749016ad281bf53d85d098062f6d682",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-03"
       }
     },
     "https://www.method.gg/guides/frost-death-knight/stats-races-and-consumables": {
@@ -1457,8 +1457,8 @@
       ],
       "sha256": "85304fb0e99b682a303a2fcc0fa1a58b0bda74e9992379a1ffa1265a7d6b1285",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/frost-death-knight/talents": {
@@ -1475,8 +1475,8 @@
       ],
       "sha256": "3310be2f93ce16ca2f1d8c1916f40a92c8e92eb5cb5ca2e9cd27c25b17d00f06",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/fury-warrior/stats-races-and-consumables": {
@@ -1486,8 +1486,8 @@
       ],
       "sha256": "f11dbe98f48d0fa632e49a4b854d0d05b2ca988fb7082111926a40fce5025528",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-25"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/guardian-druid/stats-races-and-consumables": {
@@ -1498,7 +1498,7 @@
       "sha256": "911ff7e881b31bfd550cefabe9c77f5ae6440d62efbf2ec3b62c5e68c014cab8",
       "meta": {
         "patch": "12.1.7",
-        "updated": "2026-11-30"
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/havoc-demon-hunter/stats-races-and-consumables": {
@@ -1508,8 +1508,8 @@
       ],
       "sha256": "52b581671bbd94d204673bf9b6545245bc0ecfbc32198c9b942f0310551c2514",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/holy-paladin/stats-races-and-consumables": {
@@ -1520,7 +1520,7 @@
       "sha256": "e1174b8c1a9c8e3c57c5b07cfd235928ef39e7af0da4d29cc3c29c3813c694ff",
       "meta": {
         "patch": "12.1.7",
-        "updated": "2026-11-30"
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/holy-priest/stats-races-and-consumables": {
@@ -1530,8 +1530,8 @@
       ],
       "sha256": "d068a0dfabd832fce50c53854faf33e87c6affa2955c4661c1cdc9d63a4b7c00",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/marksmanship-hunter/stats-races-and-consumables": {
@@ -1541,8 +1541,8 @@
       ],
       "sha256": "5a7fbbf87bb22f7a629ea255852f79699ef1942874595e31ee22bc8d4abc8248",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-03"
       }
     },
     "https://www.method.gg/guides/mistweaver-monk/stats-races-and-consumables": {
@@ -1552,8 +1552,8 @@
       ],
       "sha256": "b0eb06169cf13392938ee798178360a473f1a4de7ec802e645da8516e6bc9210",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-07"
       }
     },
     "https://www.method.gg/guides/outlaw-rogue/stats-races-and-consumables": {
@@ -1563,8 +1563,8 @@
       ],
       "sha256": "95a4676f707aa0dceb48b52b3dd46f3c565d501612005c577dbc7a28a3f89a36",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-11-18"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/preservation-evoker/stats-races-and-consumables": {
@@ -1574,8 +1574,8 @@
       ],
       "sha256": "3640774f92020f23dbcd166e8319e7013d66220674283cea80891559fa9bd31e",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/protection-paladin/stats-races-and-consumables": {
@@ -1586,7 +1586,7 @@
       "sha256": "eecc1d6a2e279b769d751774e796f315240384a4c375d21bbfb791d704aa382f",
       "meta": {
         "patch": "12.1.7",
-        "updated": "2026-11-30"
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/protection-warrior/stats-races-and-consumables": {
@@ -1596,8 +1596,8 @@
       ],
       "sha256": "363b3390890211b6a02e8aabd6b1ae02a3b9c5813ff7dbffc6b14c17e7f9b33b",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/restoration-druid/stats-races-and-consumables": {
@@ -1607,8 +1607,8 @@
       ],
       "sha256": "b4036b3a8c014bd7160124142f538de0b57a16952a2932436453ef52e95035ef",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/restoration-shaman/stats-races-and-consumables": {
@@ -1618,8 +1618,8 @@
       ],
       "sha256": "f8a8ad28552f8ac27e2f50cdabafa5906bd6682c9243ad3e7cabcd3aa813ff5d",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/retribution-paladin/stats-races-and-consumables": {
@@ -1629,8 +1629,8 @@
       ],
       "sha256": "a0987e30a0c75bd4fb830f190a02c9ef89c2a753bedd5fab9a7e287af9d0ba69",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/shadow-priest/stats-races-and-consumables": {
@@ -1640,8 +1640,8 @@
       ],
       "sha256": "49f30effd46f3ece95f3e1aba82b0ee8b6a6595d545c1de4c3b8814e18fb87cd",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-07"
       }
     },
     "https://www.method.gg/guides/subtlety-rogue/stats-races-and-consumables": {
@@ -1651,8 +1651,8 @@
       ],
       "sha256": "3f235645d2d3d241d53c913ca36b3db02e7a1fedd53275b2a831b9569a81d6a5",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-16"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/survival-hunter/stats-races-and-consumables": {
@@ -1662,8 +1662,8 @@
       ],
       "sha256": "cc9b5b2e8af81986134c0679a703c88093603c618a70da563e481031d662756d",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-05"
       }
     },
     "https://www.method.gg/guides/unholy-death-knight/stats-races-and-consumables": {
@@ -1673,8 +1673,8 @@
       ],
       "sha256": "1fa9596b02d6530fe3ff54bb46e10a0ba0b6cea94519cf3e7ff456caf946aa18",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-13"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/vengeance-demon-hunter/stats-races-and-consumables": {
@@ -1684,8 +1684,8 @@
       ],
       "sha256": "753f63a58ea38b9a43eb85789003e67a309b9fe59917d466a3ba839ecb8c8b9a",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.method.gg/guides/windwalker-monk/stats-races-and-consumables": {
@@ -1693,10 +1693,10 @@
       "spec_ids": [
         269
       ],
-      "sha256": "0c0a832900bfec68ac984e28070b6fddef0b246b8327774a1971191fb732ef8a",
+      "sha256": "44898a6c100589a475dffbdb0b509a65340d1fe568d57a7f903d9a65b0164c2c",
       "meta": {
-        "patch": "12.1.5",
-        "updated": "2026-10-14"
+        "patch": "12.1.7",
+        "updated": "2026-12-02"
       }
     },
     "https://www.raidbots.com/static/data/live/talents.json": {
@@ -1723,126 +1723,126 @@
       "spec_ids": [
         250
       ],
-      "sha256": "ca4f4e4ac511107114491d463f45735991b028a3a50cfb0e84f6042a3f00647e"
+      "sha256": "7695f965b683929df24c12e86ab67a7b22acc4d5a67971b27ea3517348b995eb"
     },
     "https://murlok.io/death-knight/frost/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         251
       ],
-      "sha256": "1114df0c86f0d0beedbccebd42ebece4519bb1f4ca73dd1b65542ae2d52809ac"
+      "sha256": "f4053a21e8fa05c8dcd964592939835e5a83baad0dd7bc91f7bf04be01895070"
     },
     "https://murlok.io/death-knight/unholy/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         252
       ],
-      "sha256": "804c3418f634b270188b5c3793805f644a2cf414818389c21bc944aa49d15036"
+      "sha256": "22940f215ebca772bd97ddd23f1ec8fa4da1c9ad97276619472f0d25c855eebf"
     },
     "https://murlok.io/demon-hunter/devourer/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1480
       ],
-      "sha256": "027256ccbec20b04cb025c331df8fde98b466a1ec513df80355a1208d97fd14d"
+      "sha256": "70a7be0e736b4ebf7179bbe61ba613b7fd13994d335028e269e7c09d19214126"
     },
     "https://murlok.io/demon-hunter/havoc/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         577
       ],
-      "sha256": "6264bef12f09986eb38bf7ab97a37770d47f99622a0938e7ff13a0565ba8f5be"
+      "sha256": "49e1f9ed5476b61f5976446c9174a7192eca2d6bdb0096fee86d5403565bbc3d"
     },
     "https://murlok.io/demon-hunter/vengeance/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         581
       ],
-      "sha256": "57473e8e4e4d24b5912217970e3b173b6499de22894828fe9c4aa9f68b7ed831"
+      "sha256": "69f6f9a3af0932bdd5116878c05cf1c0f1832bb09a5450a93e652b822edbafa8"
     },
     "https://murlok.io/druid/balance/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         102
       ],
-      "sha256": "fdf2a77ba70440a4df9fba512af79443dcc149a517132a22a94ad9c1bc1e784c"
+      "sha256": "15c3728093cf8ce6aa4603403e24d4aa66b555a812bdd83b3448ff6688920a18"
     },
     "https://murlok.io/druid/feral/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         103
       ],
-      "sha256": "762d354a2e9c1ef8409c37959b837f18c6fc22fd2fcc9354b81b83a4d59a4c74"
+      "sha256": "900c27c4764987f1dc1dea2c748ffcc5ff4b574d4f3eae5f077be59f5d3bb92a"
     },
     "https://murlok.io/druid/guardian/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         104
       ],
-      "sha256": "1fb7862549c5ae6db1518892f4ffe86278d89f6caf9b47fa857c3bebb6e35ca1"
+      "sha256": "6a843538d4f8a2d8801dee96c8db1d31ac44a1190a1bf1732814f95cb6733c46"
     },
     "https://murlok.io/druid/restoration/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         105
       ],
-      "sha256": "a2b61ffbe83f9dd821546b5dc705a3466fa120147eb22215b9c78b2ab621734f"
+      "sha256": "842db79d54b44c06d7df54af526a04abfbed456afa61fd7c4d6f5be6ce4b3e48"
     },
     "https://murlok.io/evoker/augmentation/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1473
       ],
-      "sha256": "68b912a7dc446e0f5128204593a972643ef2b944defdcd728be97bf86b0fcce4"
+      "sha256": "664421f57a71aad2013c1be3dbbeacd4f410d9f9af5bab1e7f5db950fa80f2d3"
     },
     "https://murlok.io/evoker/devastation/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1467
       ],
-      "sha256": "a32c186025b631467f00a96ffd03d581210f57c89eb15cbe0cc0f204091af979"
+      "sha256": "f77265c94f531bbcf45280706138d0fa19e343e7d31f4c968f4839f5fb180670"
     },
     "https://murlok.io/evoker/preservation/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1468
       ],
-      "sha256": "7ad9359b3496d0077ee65036e696f93927f52c1717760499cbf325a095cef410"
+      "sha256": "a8fff763cf30fc7339edb2e07a31f82b32ec045f038bed9ae37e1a8da390e6af"
     },
     "https://murlok.io/hunter/beast-mastery/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         253
       ],
-      "sha256": "f6c0cb2982dec34ef313da7fabb4ff9e12cb2046f538dd3a4bd6a8b2463c575d"
+      "sha256": "b0e0772303622dcc22affb3389674e63a46733dec33fd7e5fbd88d45d3a420ac"
     },
     "https://murlok.io/hunter/marksmanship/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         254
       ],
-      "sha256": "aa7d83d31a82affc97b3c072803ed2c4a229919aa3998bea60b19189eb405438"
+      "sha256": "77b6195aad91f45f403558220b5476e7e261ab33cc5ef4d660459bfc87b1242e"
     },
     "https://murlok.io/hunter/survival/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         255
       ],
-      "sha256": "6442c059acc31b44999706c246e5b57fdbad2183da95a9e21b459437713061e6"
+      "sha256": "66ce02d13fab8afca6f233d9ba926d916102912c8005b1cbb97040d2e35593f9"
     },
     "https://murlok.io/mage/arcane/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         62
       ],
-      "sha256": "68007573aaa1597077332dfee94ad39cb32438a0a1983eb48efbefb729f0a939"
+      "sha256": "41b710bc7aadd14dbf9a63b44cd4c2fdd0e737585688ea1a8c8801cf7bac440b"
     },
     "https://murlok.io/mage/fire/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         63
       ],
-      "sha256": "b10072e2ab9f1c0a5ac722946185249bef97cdd1ebf298c521f48bd9ed1e76f8"
+      "sha256": "6d875a204ea14641ac4bc4e1645fb4d3e2ab64ae60b934725162c1edaef3a363"
     },
     "https://murlok.io/mage/frost/m+": {
       "kind": "crosscheck",
@@ -1856,98 +1856,98 @@
       "spec_ids": [
         268
       ],
-      "sha256": "a869996bb1c2cdc1efeada31cc4ce211ad2ac2d843ab0570907bc2a256a98433"
+      "sha256": "1e26759c3fdf70f9bffb770b55d5dc4a100e483e76eb2a34f8df640b589a12fb"
     },
     "https://murlok.io/monk/mistweaver/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         270
       ],
-      "sha256": "645ea9e21b36650447b5661bb632891f75acfa648dc6b60abc6d55cb9250b3bf"
+      "sha256": "7e778db1661e5effa801a7d0f8ab5978342c71fd2ab7a8d8672eb41b0d1dc6bf"
     },
     "https://murlok.io/monk/windwalker/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         269
       ],
-      "sha256": "1f4ffbc992c4a62a1814994e32174e0813adaf130dda71feca55abe66ef14fb8"
+      "sha256": "9efa7ef94b3c271e7fd59915bd2c1696df15d182444ea909fa88581c635eac6e"
     },
     "https://murlok.io/paladin/holy/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         65
       ],
-      "sha256": "14e87a34ff33fbf23a7bb2a22cb48c59e90f1f7f878f275ce20e584089cdabc3"
+      "sha256": "f184fb2ef57e9143dc3654e3a18b140919f34741f2d79492aad0cb4c7b91123c"
     },
     "https://murlok.io/paladin/protection/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         66
       ],
-      "sha256": "9f7ad1f12474ee482e9389bd342cdf35b6630cedf9932edff800d3248338c9cd"
+      "sha256": "8fe17201aa3aaf3cb5cbf1b8afe9b5d0ed493f57db80befb8d89380d80d98314"
     },
     "https://murlok.io/paladin/retribution/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         70
       ],
-      "sha256": "e36ab121d3906d9cf6a5df927b8a1fbe2ca7f6c223a325495e81c96e54af2a06"
+      "sha256": "136edf1cbd07d9a57bacbbf03ac5de40d2a1a748f4acf1aff6a322cdb6787743"
     },
     "https://murlok.io/priest/discipline/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         256
       ],
-      "sha256": "7ae6629407f0a88df3d7fd760e72d495dfa162754cd9216e9f47259b65b5787a"
+      "sha256": "af441f923716c09bc9a8efd3699439728c47e8255779546747983421cb99346c"
     },
     "https://murlok.io/priest/holy/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         257
       ],
-      "sha256": "62ace8a7e473807b6ba69969b3b0ec4c5986f92a7b72a1f57b28727062c3a11c"
+      "sha256": "e2b9936f591b0030f900d17d11be6440f500adbc3930242dfe536fe25b2a1227"
     },
     "https://murlok.io/priest/shadow/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         258
       ],
-      "sha256": "45c38fdf2e91816e5d4b36e44a70cd93c4ee72b7dd3cbe84986f448304ef02bd"
+      "sha256": "ea400e8481438eff38e28597283f3c6d07a8da1eed28fc49660eec9393fb588d"
     },
     "https://murlok.io/rogue/assassination/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         259
       ],
-      "sha256": "7448aeadd28dcfaacb098cb7bff95f01bd2965904d546429fd10c8e23cc29c8f"
+      "sha256": "739d6eb7e374a9dc2bf18bdf86b29a7de07be2eba9b597daef9f91753d484649"
     },
     "https://murlok.io/rogue/outlaw/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         260
       ],
-      "sha256": "7b3b8adfbeb424534219c8c8737aeebc9c61a79aa5ec63f7a4184a0ae08a15da"
+      "sha256": "61cb0c810ec492e1782a633d07a169573066d6791e02186ed1921bfc77d7ffa6"
     },
     "https://murlok.io/rogue/subtlety/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         261
       ],
-      "sha256": "e1dc292e7b208b3f17b6d6dc74960ead03ff9669918e6beaa1515b56035538fa"
+      "sha256": "68ff1354bb99fa24ded7e6b769b845db3ea50ed93ba4ff6538ba37ae0652ca4c"
     },
     "https://murlok.io/shaman/elemental/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         262
       ],
-      "sha256": "ce55ad4cb3013f722b491c6c02f5dd11d861775c225ae08ec3aabca8360bf735"
+      "sha256": "864e2f96f9bbd7bd8ebf7d08021a137264d347f10b2a8f7618649319baf5efac"
     },
     "https://murlok.io/shaman/enhancement/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         263
       ],
-      "sha256": "6318d064679d72d4fbdb6aaf1e9804c9e2ab0b930f3b22cadc241fc3920bb0bd"
+      "sha256": "5c6b90e1581098af0b2f2f6f59ad613a62682a1d988938777e3d4518be0212fe"
     },
     "https://murlok.io/shaman/restoration/m+": {
       "kind": "crosscheck",
@@ -1961,47 +1961,47 @@
       "spec_ids": [
         265
       ],
-      "sha256": "7e16be31599277f40129cf6c9c8e38845ea5c96b3f52aa20d32ca43fe5c2cdc7"
+      "sha256": "ad4f4341e303920ca202288e6fd591587cdebf215c9a1a08ffe6fc5f6f7c2652"
     },
     "https://murlok.io/warlock/demonology/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         266
       ],
-      "sha256": "60fb20a5a6f66d301f759ecfa9f058927793045f6e47976896047172c6f96f69"
+      "sha256": "d304b0d3862da06dbdfd5a0a7c225d7f8debf480f8373df2ab76152b25150bc7"
     },
     "https://murlok.io/warlock/destruction/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         267
       ],
-      "sha256": "af2eb423db7c1aed80fa9e8d91dfd6b89f99b5ae86a86a6e547fe675e353337f"
+      "sha256": "fc2ef5eba468e9b126c44573e9a749adee42bd4fca03fec9bbf2b0e1686fb710"
     },
     "https://murlok.io/warrior/arms/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         71
       ],
-      "sha256": "7aa19dec064cd8c226d29f214475b95e9fd96a117f97426aa6e17f39450e9cc0"
+      "sha256": "25bfb3b33c6db25d5de836b5bb14aa3f5821947e2bb3c64b2bcc5d3c292b389c"
     },
     "https://murlok.io/warrior/fury/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         72
       ],
-      "sha256": "a169ab43bcca5378f1f2baf593c3c07a1fc438c12978a19ec4477118b1389dc3"
+      "sha256": "4170a2028d11cc3e7b7d76870bbe0e9a3e3c63bc8ba330377920d895b83280dc"
     },
     "https://murlok.io/warrior/protection/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         73
       ],
-      "sha256": "0bdd290a9f756978180df2049d2056bc14a012b570e0c00bf10f0df93497436d"
+      "sha256": "2fdc1bdec3708165c797b91516638b0d0a94d6dc87de6e8ed86de7e3d69d306a"
     },
     "https://worldofwarcraft.blizzard.com/en-us/news": {
       "kind": "news",
       "spec_ids": [],
-      "sha256": "53143cf881bed612e4725590b9832d7eb4b87e36fbb76d4b32deb7b5230c1f90"
+      "sha256": "a37f1889382eb444d01ac727107e7c52c87374898a17f83abd3b500dcc78d939"
     },
     "https://nether.wowhead.com/tooltip/item/243985": {
       "kind": "tooltip",
