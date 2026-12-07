@@ -4,14 +4,14 @@
   "spec": "Havoc Demon Hunter",
   "game": "retail",
   "season": "season-mn-2",
-  "verified_patch": "12.1.5",
-  "verified_at": "2026-10-26",
+  "verified_patch": "12.1.7",
+  "verified_at": "2026-12-07",
   "status": "verified",
   "scope": "Max-level PvE guide baseline; no personal optimization.",
   "sources": [
     {
       "url": "https://www.method.gg/guides/havoc-demon-hunter/stats-races-and-consumables",
-      "updated": "2026-10-16"
+      "updated": "2026-12-02"
     },
     {
       "url": "https://murlok.io/demon-hunter/havoc/m+",
