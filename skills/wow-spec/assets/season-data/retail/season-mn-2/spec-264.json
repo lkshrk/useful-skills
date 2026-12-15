@@ -5,13 +5,13 @@
   "game": "retail",
   "season": "season-mn-2",
   "verified_patch": "12.1.7",
-  "verified_at": "2026-12-07",
+  "verified_at": "2026-12-15",
   "status": "verified",
   "scope": "Max-level PvE guide baseline; not personalized optimization.",
   "sources": [
     {
       "url": "https://www.method.gg/guides/restoration-shaman/stats-races-and-consumables",
-      "updated": "2026-12-05"
+      "updated": "2026-12-10"
     },
     {
       "url": "https://murlok.io/shaman/restoration/m+",

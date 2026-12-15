@@ -77,7 +77,8 @@
     "Runeforge choice changes with build and target count. Light's Potential is a listed potion alternative."
   ],
   "unresolved": [
-    "Exact item qualities, tooltip restrictions and consumable timings not independently checked."
+    "Exact item qualities, tooltip restrictions and consumable timings not independently checked.",
+    "Automated refresh rejected: ValueError: Data changes require verified source acknowledgement"
   ],
   "validation_scope": "Current guide recommendations and linked identities checked; unknown item mechanics remain unknown.",
   "acknowledged_differences": {
