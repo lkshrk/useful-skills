@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-12-07T19:39:04.515627+00:00",
+  "captured_at": "2026-12-21T15:27:54.462380+00:00",
   "season": "season-mn-2",
   "sources": {
     "https://nether.wowhead.com/tooltip/item/240094": {
@@ -1334,10 +1334,10 @@
       "spec_ids": [
         250
       ],
-      "sha256": "eaa591fb1e83d884356369775550c5a36b96cb9e2f695dfa5c066142de0c608b",
+      "sha256": "11dd4b7a79c58427b95f016d822c040a3ed2ff3c4e3ed6e5b32275558d514952",
       "meta": {
         "patch": "12.1.7",
-        "updated": "2026-12-02"
+        "updated": "2026-12-07"
       }
     },
     "https://www.method.gg/guides/brewmaster-monk/stats-races-and-consumables": {
@@ -1737,271 +1737,271 @@
       "spec_ids": [
         252
       ],
-      "sha256": "9c47e0bef770b0a4017aacb02612395e684bd13702fe9325ed3854ea0d1cbe62"
+      "sha256": "804c3418f634b270188b5c3793805f644a2cf414818389c21bc944aa49d15036"
     },
     "https://murlok.io/demon-hunter/devourer/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1480
       ],
-      "sha256": "70a7be0e736b4ebf7179bbe61ba613b7fd13994d335028e269e7c09d19214126"
+      "sha256": "910282787f2208b59ad297ae9f969ffef0c98cc1172fd41a1a7ed60b905ebaba"
     },
     "https://murlok.io/demon-hunter/havoc/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         577
       ],
-      "sha256": "4137aa5cefa9ca9ce986f78040621f6fd3d8303b67dfd9a66f16730c11f1ae35"
+      "sha256": "07b33bcc11a8936c44ab6113c2aea71abe4d160b186ed1fdca8c1202f2b7acf6"
     },
     "https://murlok.io/demon-hunter/vengeance/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         581
       ],
-      "sha256": "d8a2880040e67bd559b39e6d2168f2abf4f3894e3c1551fb7206cbca6b9de65f"
+      "sha256": "23b4e38f0b23e9d28bc588d2c4a22c75300bc9c26556f82f0baaa3c1f4481c05"
     },
     "https://murlok.io/druid/balance/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         102
       ],
-      "sha256": "79661ac7c77ab8433f6c599b59f92037cc66f4678d37de8d62051fe77b3eded1"
+      "sha256": "0d5a21837dc9c683559109c21ab9617fa89ac19f8ff79da3fa6904baa505cc28"
     },
     "https://murlok.io/druid/feral/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         103
       ],
-      "sha256": "17e8d0647e5f791196f955d1577a046b97261212873cfb07c9e9fe021ac52a91"
+      "sha256": "fc0ad2049e214d3d5018d699b4071b38b9c423b312b83638cada97da4fa18de2"
     },
     "https://murlok.io/druid/guardian/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         104
       ],
-      "sha256": "a75faa0c45b75f9382946569d5231e6e7ff0f6fc89ca32e53bf15f75d49c6ca7"
+      "sha256": "be945dd3946e6c7ddfa3c53240b177f9afd514fb9f918c2afb80e590651707b6"
     },
     "https://murlok.io/druid/restoration/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         105
       ],
-      "sha256": "0e6b83d0f32ab8c7a0d6091cba97870c559edb4093fd27815e54dfcc6abf385b"
+      "sha256": "4eeb928cd9d126d79cc56f840ef5df0b289f7d67fdae73f73bd70bcc5eb6736b"
     },
     "https://murlok.io/evoker/augmentation/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1473
       ],
-      "sha256": "10407bdc2d3fb782c365a8ea092834c2effa608346a948c756823077d714bf19"
+      "sha256": "78799dd047fb956133276e7c27c963b7cda583932eecd908c94bfee62457bfd2"
     },
     "https://murlok.io/evoker/devastation/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1467
       ],
-      "sha256": "35320b05b5e58950c7be6371cff4f95271b6646b3cb3074b1a2f854511aaa67f"
+      "sha256": "cfeb6fd4d49131586dbd4637867301606dc577d4b25ed452b2ac6209355b9024"
     },
     "https://murlok.io/evoker/preservation/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         1468
       ],
-      "sha256": "a0af9d749b74cb6c58501b5dcdbdbe4c4e4c88fbf73218bec6883f296ee5c552"
+      "sha256": "4a10d5cfb64a775de178fcef1f97671e65e10218b373af80fe3176b9f8e29e45"
     },
     "https://murlok.io/hunter/beast-mastery/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         253
       ],
-      "sha256": "697df8b953aafb66df918ed00964935a350a266dc71d72191b010d9950a10976"
+      "sha256": "f7e850c85ae6448980dbb1781a6e0c41db7e3075156c638d5598d25b72860cdb"
     },
     "https://murlok.io/hunter/marksmanship/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         254
       ],
-      "sha256": "ddb8f20b26f03fe43a33299afa428df77ba489e1ffb9e0fc5029d7c8584e45a3"
+      "sha256": "9e06144916fc36988b8e64b22da8e301f874df362134f6aa51bb587b042951b2"
     },
     "https://murlok.io/hunter/survival/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         255
       ],
-      "sha256": "e040bc1f5be47fef431f2e13ee212c1083f230611026f979053e9bf47cd0fef8"
+      "sha256": "2659c902b46ee3d12ad0a5598a455edb6afca7860092b68b40891c9013a01d33"
     },
     "https://murlok.io/mage/arcane/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         62
       ],
-      "sha256": "e413d4da0d0bd3d1244f74eac47b9bf345944ef9d49a8e341edb05521912883d"
+      "sha256": "41b710bc7aadd14dbf9a63b44cd4c2fdd0e737585688ea1a8c8801cf7bac440b"
     },
     "https://murlok.io/mage/fire/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         63
       ],
-      "sha256": "160a8349967419b33ccafbbac3e3307e1af58f759f2d48afd7fd3125008146a5"
+      "sha256": "16e8a6f19702c181519509efc7bf8ab8161f914056a96584fbf5e7de3884ad7d"
     },
     "https://murlok.io/mage/frost/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         64
       ],
-      "sha256": "5fc9e6ed8b5774d98864d84b2cf94b13d18e2b34a37d1a49878e01e0d420fe67"
+      "sha256": "d192dae162f6b4be3d85c22cdc6be4132e818379a90bbc80b9be8625109068e5"
     },
     "https://murlok.io/monk/brewmaster/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         268
       ],
-      "sha256": "f2713bc4d9f18817311cff11b1c4bb8295a42ac65f555f84a2980109b567656e"
+      "sha256": "fba02ee98d51fb1a07840711aa6a2b285860a374096abe56631a698c95351831"
     },
     "https://murlok.io/monk/mistweaver/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         270
       ],
-      "sha256": "d9141752dd9afaf5bb87cf355392dd9aa970ec9a9931a7685d55255880a9d593"
+      "sha256": "2e53dc58708c70090e1e1639d1705c82957ff0298e66e1b83ac8e9334868bb7e"
     },
     "https://murlok.io/monk/windwalker/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         269
       ],
-      "sha256": "9efa7ef94b3c271e7fd59915bd2c1696df15d182444ea909fa88581c635eac6e"
+      "sha256": "cbe3ab4036969dc11a1efacce87b2ce13731ce9a243fd50bcff05cd1c521a444"
     },
     "https://murlok.io/paladin/holy/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         65
       ],
-      "sha256": "0e045c7a59c6d169515a396dc3a7eba9fca449854bd89b1b3bf6901e261c112c"
+      "sha256": "9c6e0accb49058a87597ed74cc06adec871515d0bc1a16386b145cab726cc127"
     },
     "https://murlok.io/paladin/protection/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         66
       ],
-      "sha256": "3674bb117789cb9705174113d88713742497ba99e3350f280f14ebcb769fb514"
+      "sha256": "df6691ff3218129a9123115ea22056af7fbe3e570ccab3668248409b8aa2f08a"
     },
     "https://murlok.io/paladin/retribution/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         70
       ],
-      "sha256": "c7aab1a0b0738192489081aaed5953d1ce84470d4a85797aee4a4bd5b20d2521"
+      "sha256": "aea4ca10ad6d6bb689a3a6f246f2eae3fccca475cf89b11fda7794b11a3ec8e4"
     },
     "https://murlok.io/priest/discipline/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         256
       ],
-      "sha256": "1bb69d433d4cdbef898d86656e9af187064593f27995a006d46c71d6b255915f"
+      "sha256": "beccf5fd31cd3e359e0c8b09bae689aaeae5aa0837ff226335ddf2ae4f2d7194"
     },
     "https://murlok.io/priest/holy/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         257
       ],
-      "sha256": "dc799e3c7577cb9437a6e617224933636e84ad663b519e86743f6bd1a45aa6f8"
+      "sha256": "efbcfc3646c706acbe891e07a797d8adabd93afbff48f18c2ef96cbb64ae29cc"
     },
     "https://murlok.io/priest/shadow/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         258
       ],
-      "sha256": "42cee43d90d7bd2554967fdad0a375f9b28fab143ee3e585eb8f17edadba5ebb"
+      "sha256": "b04f1e6342e2092e4bf3a29f736bcd4e89c13d9c0fc9616efe8527674a078c90"
     },
     "https://murlok.io/rogue/assassination/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         259
       ],
-      "sha256": "2a28b7b0a35552e9199c2e7c1a54b5d2a6af3a7a3ad36068607523a322c786ff"
+      "sha256": "8f8ab113de4cc2d2d384a90a6bee921377d9a12524153c2e2a663523b565a6f1"
     },
     "https://murlok.io/rogue/outlaw/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         260
       ],
-      "sha256": "3ebbe344cb1770a2df415e9c5bb657628a5d1ea213ebe814fb1743dd7f440a6b"
+      "sha256": "5a54e5f02563c7ccebde34d44d6aade716e4805d652ecf3fafbe5b87092b62f1"
     },
     "https://murlok.io/rogue/subtlety/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         261
       ],
-      "sha256": "74cf66c9ef83634e32c87611932ec13214dd7ad5fd342995292525ac10f9e86b"
+      "sha256": "b9195e3df7a4274cafda622d83c595e75115e1e33d0d9408dc0df98a953cf771"
     },
     "https://murlok.io/shaman/elemental/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         262
       ],
-      "sha256": "738c09958fcd58eb938a6a72975f8ce1ca7d0c6efb557f1386555bca49be9513"
+      "sha256": "ced553abe35057f231ae3f3936fd128ce9d4696ad44cc62e77d07f60c2df6819"
     },
     "https://murlok.io/shaman/enhancement/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         263
       ],
-      "sha256": "e59d34af383be85b074bcaecc75baf337b8473331fe96ba67524121f83b6c5a7"
+      "sha256": "5db62d4a1bffa9ab0586ce208ca4ec7a5bb998c01cd1f63aa1ec0c041029208d"
     },
     "https://murlok.io/shaman/restoration/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         264
       ],
-      "sha256": "d5728963fe921f14485ca59cc76c9795c8626ba19aff0b069af63bd6c19a2161"
+      "sha256": "11ff4248cc00eb5af32c0a4b9769bfc2b98df8c6be940069683d2a6ef0aa0822"
     },
     "https://murlok.io/warlock/affliction/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         265
       ],
-      "sha256": "0c4aee9d1742ee076703be3868b69ead1d9530c0d1f074bec20bf4d89371f015"
+      "sha256": "8ea4424cc8af66a978810e5ea12eb7b6c37a4805e95582fc6a1bc032602fd1b6"
     },
     "https://murlok.io/warlock/demonology/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         266
       ],
-      "sha256": "1160b55aa4badff70e40c2175e14e039236f189868440336268319f2ce9fabcb"
+      "sha256": "85b0727739bea162924d0961d0cd23be09552a9ff8418204051c3004a04b31d3"
     },
     "https://murlok.io/warlock/destruction/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         267
       ],
-      "sha256": "7e8ac87d51d8b792c93a395035810faa76289232bc77e8bf28e1c31b4fcdd8f8"
+      "sha256": "cae2ad3da5614c6b42c12d1d6b0f90c455765b7dae957e786613ad66d514b82d"
     },
     "https://murlok.io/warrior/arms/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         71
       ],
-      "sha256": "e167799406739d7ffa0aaa1ebfac31b59df760d01ce524f68f2c3e340bf02513"
+      "sha256": "b08d7901e6cfb1d15b1657b3bb539abb45dff974b93a6f17e69367f60b5f1908"
     },
     "https://murlok.io/warrior/fury/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         72
       ],
-      "sha256": "2fe4b43a0a0949935b7333bdcf1fa69fdf2478a5f26104d1d6f9d7afa7024de4"
+      "sha256": "5b45b74459cae12315da0a0a1224cc73edbf4e1dda94382b27b441e48a05b4e2"
     },
     "https://murlok.io/warrior/protection/m+": {
       "kind": "crosscheck",
       "spec_ids": [
         73
       ],
-      "sha256": "b251dca7463f53e7e26b0edbed2988f4aaca39cfcfabdc2f516fa5f54d346ff8"
+      "sha256": "7d1a4190150c531baba9eadea68c3abeba9b991f87da90b68f57dfa6c1bfcca0"
     },
     "https://worldofwarcraft.blizzard.com/en-us/news": {
       "kind": "news",
       "spec_ids": [],
-      "sha256": "d65b79063e0c61b6f1cca98df6407bd592666683866be25cc52980326473a9f5"
+      "sha256": "8cb215c32f788fe3e343fc5cd5c7dcf4c64404fe25154a8718b1669c543cbb75"
     },
     "https://nether.wowhead.com/tooltip/item/243985": {
       "kind": "tooltip",
