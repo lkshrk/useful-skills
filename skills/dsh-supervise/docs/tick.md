@@ -29,7 +29,7 @@ per tick one list call for the states, then one small read per issue that is not
    its pod uses almost no CPU, or you cannot tell: ask in the thread. Re-delegate only when silence
    continues after that (say so in the thread, clear the delegate, set it again).
 3. Pull requests from delegated issues: review any that was handed back and is not yet reviewed, with at
-   most two heavy test runs at once; an open PR without a hand-back is not ready for review. Send findings
+   most three heavy test runs at once; an open PR without a hand-back is not ready for review. Send findings
    back through the thread. Merge a PR only if the plan records the owner's merge authority, the task is
    not marked as an owner gate, review passed, and CI is green on the approved head; otherwise report it
    as ready and ask. In the merge text, name related issues without a magic word ("see ABC-124"). Keep the
