@@ -38,12 +38,14 @@ per tick one list call for the states, then one small read per issue that is not
    the merge in the plan.
 5. <any long-running job being watched>: if it ended, record its numbers where the plan says.
 6. Delegate every unblocked Todo issue of the plan that shares no files with running work, while a worker
-   slot is free and no owner gate holds it; suggest other ready issues to the owner. Follow step 2 of the
-   dsh-supervise skill: valid agent format, decisions and state of main under Constraints, its hand-back
-   text at the end, no change to the issue after delegation. Check that team and project map to the
-   repository it changes, that its sub-issues are not all finished and that it edits no CI workflow files
-   the workers may not push. One minute after: read its state and look for the worker's start. The tick is
-   finished only when no such issue is left or no slot is free.
+   slot is free and no owner gate holds it; suggest other ready issues to the owner.
+   `scripts/ready_issues.ts` ("Choose the next issues" in docs/tick.md) lists candidates; you decide.
+   Follow step 2 of the dsh-supervise skill: valid agent format, decisions and state of main under
+   Constraints, its hand-back text at the end, no change to the issue after delegation. Check that team
+   and project map to the repository it changes, that it has no sub-issues (delegate the leaf issues, never
+   the parent) and that it edits no CI workflow files the workers may not push. One minute after: read its
+   state and look for the worker's start. The tick is finished only when no such issue is left or no slot
+   is free.
 7. Add any problem with the worker system to <notes file>.
 8. Report to the owner in a few lines only what changed since the last tick; if nothing changed, one line.
 Never mutate the cluster or write production data in a tick without the owner's go for that step.
@@ -75,6 +77,32 @@ Prometheus answers the CPU question too:
 
 An empty `checks=` or a blank conclusion means CI is still running or never ran on that head. The PR list
 does not show a hand-back or a question: only the session does.
+
+## Choose the next issues
+
+`scripts/ready_issues.ts` needs no credential, only two kinds of JSON files saved from the Linear tools,
+outside the repository:
+
+- **states**, fresh each time: the list call (`ListIssues` on the team or project, Todo and in progress,
+  all pages) with `select`: `identifier`, `title`, `status`, `statusType`, `priority`, `delegate`,
+  `archivedAt`, `subIssues` and `relations`; within `subIssues` and the relation's `issue` select
+  `identifier`, `status`, `statusType`, and take `relationType` too.
+- **descriptions**, once per new or edited issue: `RetrieveEntities` with `identifier` and `description`.
+
+```sh
+bun <skill directory>/scripts/ready_issues.ts --slots <free slots for this repository> \
+  --states states.json descriptions.json
+```
+
+- Save the tool's answer unchanged. If the harness shows a large answer only as a pointer or an excerpt,
+  fetch the whole stored answer the way it describes, or list fewer issues per page (`limit`, `skip`) and
+  pass `--states` once per page. Never fill a gap from memory.
+- **One repository per run**; the script cannot tell them apart. Filter the list by its project or
+  repository label, and delete entries that belong elsewhere from the states file.
+- Ready: in Todo, not delegated, no sub-issues, valid (`--require-design` where the workspace needs a design
+  link), no open blocker. Check yourself that a Done blocker is on the main branch.
+- The suggestion is the largest set without shared files; ties follow the list's order, not the priority.
+  It does not know the plan, owner gates, workflow files or files an issue forgot to list.
 
 ## What a session's state means
 
@@ -113,8 +141,8 @@ Linear allows 2500 requests per hour per credential, and other agents may share 
 list call for the states of the delegated issues (and sessions, if your tools list them) and one small read
 of the last activity per issue that is not handed back. The check one minute after delegating is one read
 more. Once an issue is handed back, the list, the PR and the log are enough until you send findings. Never
-re-read a full issue description. When a write is refused with a rate-limit error it was not posted: wait
-and retry it.
+re-read a full issue description that has not changed; the saved descriptions keep it. When a write is
+refused with a rate-limit error it was not posted: wait and retry it.
 
 ## Waiting for one PR
 

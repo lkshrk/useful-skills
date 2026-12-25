@@ -55,6 +55,8 @@ Write the plan before delegating (with `writing-plans` if installed). One task p
   run in the same wave.
 - Mark the owner gates, and what each task unblocks.
 - For every task, write down what the issue leaves open: names, signatures, values, test cases.
+- `scripts/ready_issues.ts` lists the ready issues, their open blockers and the pairs that share files, and
+  suggests a set for the free worker slots (export and command: `docs/tick.md`). You decide.
 
 ## 2. Delegate
 
@@ -63,7 +65,7 @@ Delegate an issue only when all of this holds:
 - it is in your scope and in Todo, its description is a valid agent-format issue (`linear-refine`), and
   everything it depends on is on the main branch;
 - its team and project map to the repository it changes; a `repo:<name>` label alone does not prove that;
-- it has no sub-issues, or open ones: dsh closes a parent whose sub-issues are all finished, without work;
+- it has no sub-issues: delegate the leaf issues, never the parent;
 - it edits no CI workflow files the workers' GitHub App may not push: those go into an issue for a person.
 
 1. Before delegating, add the task's decisions and the state of main (new module locations, fixtures to

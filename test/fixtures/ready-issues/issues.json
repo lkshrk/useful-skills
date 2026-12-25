@@ -1,0 +1,39 @@
+{
+  "entities": [
+    {
+      "id": "id-11",
+      "type": "Issue",
+      "identifier": "ABC-11",
+      "title": "Retry failed uploads",
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `server/upload.go`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`"
+    },
+    {
+      "id": "id-12",
+      "type": "Issue",
+      "identifier": "ABC-12",
+      "title": "Show upload progress",
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `web/src/upload.ts`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`"
+    },
+    {
+      "id": "id-13",
+      "type": "Issue",
+      "identifier": "ABC-13",
+      "title": "Cancel an upload",
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `web/src/cancel.ts`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`"
+    },
+    {
+      "id": "id-14",
+      "type": "Issue",
+      "identifier": "ABC-14",
+      "title": "Rename the upload form",
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `web/src/**`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`"
+    },
+    {
+      "id": "id-15",
+      "type": "Issue",
+      "identifier": "ABC-15",
+      "title": "Remove the old uploader",
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `server/upload.go`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`"
+    }
+  ]
+}

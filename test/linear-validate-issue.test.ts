@@ -62,6 +62,22 @@ describe('validateIssue', () => {
     expect(r.issue.verify).toEqual(['bun test packages/cli', 'bun run check'])
   })
 
+  test('names the file entries that do not hold one plain path, without failing the issue', () => {
+    const clear = [
+      '`src/a.ts`', '`src/a.ts` (new, small helper)', 'src/a.ts', 'src/a.ts new helper', 'Makefile', 'Makefile (new target)',
+      '`Makefile` new target', '`src/{a,b}.ts`', '**/*.ts', 'src/**', '`web/(app)/[id]/page.ts`', 'src/\\_a.ts',
+      '`src/a.ts` (read/write)', '`src/a.ts` (Node.js only)', 'src/a.ts for CI/CD', '`src/a.ts` see https://example.com/x/b.ts',
+      '`src/a.ts` after <issue id="1" href="https://example.com/x/b.ts">ABC-1</issue>',
+    ]
+    const unclear = [
+      '`src/a.ts`, `src/b.ts`', 'src/a.ts, src/b.ts', 'src/a.ts and src/b.ts', '`src/a.ts` and src/b.ts', '`src/a.ts, src/b.ts`',
+      'New file `src/b.ts`', 'New file', 'New: src/b.ts', '**src/a.ts**', '**`src/a.ts`**', '[src/a.ts](https://example.com/a)',
+    ]
+    const r = validateIssue(body({ Files: [...clear, ...unclear].map((f) => `- ${f}`).join('\n') }))
+    expect(r.ok).toBe(true)
+    expect(r.unclearFiles).toEqual(unclear)
+  })
+
   test('reports every section of an unfilled template as empty', () => {
     expect(messages(fixture('unfilled-template.md'))).toEqual(
       ISSUE_SECTIONS.map((s) => `## ${s.heading}: empty`),

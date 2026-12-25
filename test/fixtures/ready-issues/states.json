@@ -1,0 +1,107 @@
+{
+  "page": {
+    "offset": 0,
+    "count": 4,
+    "hasMore": false
+  },
+  "issues": [
+    {
+      "id": "id-11",
+      "identifier": "ABC-11",
+      "title": "Retry failed uploads",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "priority": "High",
+      "archivedAt": null,
+      "subIssues": {
+        "page": {
+          "offset": 0,
+          "count": 0,
+          "totalCount": 0,
+          "hasMore": false
+        },
+        "items": []
+      },
+      "relations": [
+        {
+          "relationType": "blockedBy",
+          "issue": {
+            "identifier": "ABC-10",
+            "status": "Done",
+            "statusType": "completed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-12",
+      "identifier": "ABC-12",
+      "title": "Show upload progress",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "priority": "Low",
+      "archivedAt": null,
+      "subIssues": {
+        "page": {
+          "offset": 0,
+          "count": 0,
+          "totalCount": 0,
+          "hasMore": false
+        },
+        "items": []
+      },
+      "relations": []
+    },
+    {
+      "id": "id-13",
+      "identifier": "ABC-13",
+      "title": "Cancel an upload",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "priority": "High",
+      "archivedAt": null,
+      "subIssues": {
+        "page": {
+          "offset": 0,
+          "count": 0,
+          "totalCount": 0,
+          "hasMore": false
+        },
+        "items": []
+      },
+      "relations": [
+        {
+          "relationType": "blockedBy",
+          "issue": {
+            "identifier": "ABC-12",
+            "status": "Todo",
+            "statusType": "unstarted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "id-14",
+      "identifier": "ABC-14",
+      "title": "Rename the upload form",
+      "status": "In Progress",
+      "statusType": "started",
+      "delegate": null,
+      "priority": "Medium",
+      "archivedAt": null,
+      "subIssues": {
+        "page": {
+          "offset": 0,
+          "count": 0,
+          "totalCount": 0,
+          "hasMore": false
+        },
+        "items": []
+      },
+      "relations": []
+    }
+  ]
+}
