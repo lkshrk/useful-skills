@@ -83,17 +83,35 @@ Delegate an issue only when all of this holds:
 
 ## 3. Supervision tick
 
+Hear of questions between the checks with `scripts/watch_questions.ts`, run by the harness's Monitor tool: it
+prints a line when a worker asks a person, which wakes the session (command: `docs/tick.md`, "Hear of a
+question at once"). The recurring check stays as the fallback.
+
 Set a recurring check, about every 10 minutes (prompt and commands: `docs/tick.md`). It lives only in the
 session: a new session sets it up again. Keep to the Linear budget given there.
 
-Each tick reads, for every delegated issue whose merge is not yet recorded in the plan:
+Each tick starts with open questions, before anything else, because a worker may be waiting. Look for
+`asks a person a question` in the control-plane log since the last tick, then read the last activities of
+that issue's session:
+
+- The owner may have got the same question in another channel, such as Signal. The first answer counts: if the
+  session shows an answer, or `The question was answered in …`, do not answer again.
+- Answer yourself only what the plan or the issue already settles, and name the place that settles it.
+- A product decision is the owner's: do not answer it, not even with a recommendation. Ask the owner here
+  unless they already have it, and leave the question open.
+- Any message in the session while a question is open reaches the worker as an answer. Send nothing else there
+  until the question is settled.
+- Start every message you write in a worker's Linear session with `Supervisor: `: answers, findings, reminders
+  and requests. Your account may be the owner's, and the worker and the owner have to tell you apart. Only
+  there: pull requests, commits, comments and other posts stay without it.
+
+Then it reads, for every delegated issue whose merge is not yet recorded in the plan:
 
 - its state. Done without a merged PR means dsh closed it without work, probably because its sub-issues
   are all finished: tell the owner, do not change the status yourself;
 - the branch and PR: last commit time, mergeable state, CI on the head;
-- the last activity of its session, until it has handed back. A question shows nowhere else: the session
-  can read `complete` while the issue stays in Todo. Answer it in the thread from the plan and the issue;
-  if the answer is the owner's, ask the owner;
+- the last activity of its session, until it has handed back. The log search can miss a question, and the
+  session can read `complete` while the issue stays in Todo;
 - the worker's liveness from the control plane, read-only;
 - for merges since the last tick, the rollout (step 6).
 
@@ -123,7 +141,7 @@ Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.m
 - Commands in new documentation are checked against the system they describe.
 - You decide, not the reviewer. When you overrule a "ready", say so and why.
 
-Send findings back as one message per round in the session thread: what holds, the numbered changes with
+Send findings back as one message per round in the session thread, starting with `Supervisor: `: what holds, the numbered changes with
 the reason for each, what must not change. At most three rounds, then ask the owner. (The workflow's five
 rounds are a worker's own limit; each of yours costs a worker run and a review.) Review a later round as
 a delta against the **reviewed commit**.

@@ -9,15 +9,21 @@ Fill the placeholders and use this as the prompt:
 ```text
 Supervision tick for <goal> (plan: <path to the plan>). Do not stop the work; check and act. Scope: <teams
 or projects>; never touch an issue outside it, even when it shows in the shared log. Worker limits:
-<total> in total, <n> per repository. The Linear credential may be shared and is rate-limited per hour:
+<total> in total, <n> per repository. Start every message you write in a worker's session with
+"Supervisor: "; no other post gets it. The Linear credential may be shared and is rate-limited per hour:
 per tick one list call for the states, then one small read per issue that is not handed back.
+0. Open questions first: search the control-plane log since the last tick for "asks a person a question" and
+   read the last activities of those issues' sessions. Already answered there, or "The question was
+   answered in ...": leave it. Settled by the plan or the issue: answer in the session thread and name the
+   place that settles it. Anything else is an owner decision: do not answer it or recommend in the thread;
+   ask the owner in this session unless they already have the question. Start the question watcher again if
+   it is not running.
 1. Workers: list the state of every issue the plan has delegated and not yet recorded as merged, Done ones
    included. Done without a merged pull request: dsh closed it without work, probably because all its
    sub-issues are finished; tell the owner and leave the status alone. For the others read the branch, the
    pull request and, until the hand-back (session complete, PR open, last activity not a question;
-   findings you sent reopen it), the last activity of the session. Question or blocker: answer it in the
-   session thread from the plan and the issue; if the answer is an owner decision, ask the owner in this
-   session.
+   findings you sent reopen it), the last activity of the session. A question found here: as in 0. A
+   blocker: answer it in the session thread from the plan and the issue, or ask the owner.
 2. Liveness: read the dsh control-plane log (read-only) for the last 30 minutes with <the cluster MCP log
    tool, or `kubectl -n <dsh namespace> logs deploy/<control plane> --since=30m --timestamps`>. Each
    worker start is a "built the tools" line with the ticket hash (the 12-character suffix of the worker's
@@ -51,6 +57,31 @@ per tick one list call for the states, then one small read per issue that is not
 Never mutate the cluster or write production data in a tick without the owner's go for that step.
 ```
 
+## Hear of a question at once
+
+`scripts/watch_questions.ts` reads the control-plane log every 30 seconds through the MCP gateway, with the one
+read-only tool `flux-get_kubernetes_logs`, and prints a line for each new `asks a person a question`. Start it
+with Claude Code's Monitor tool, `timeout_ms` 1800000 (the longest it keeps), and this command:
+
+```sh
+MCP_GATEWAY_URL=<gateway MCP address> node <skill directory>/scripts/watch_questions.ts \
+  --ticket <prefix, such as ABC-> --state <scratch directory>/questions.json
+```
+
+- It runs with Node 24 or Bun, without further packages.
+- The address is the `url` of the gateway's MCP server in the client's configuration. The key is read from the
+  environment variable `LITELLM_API`; `--key-env` and `--url-env` name other variables. Never write the key into
+  the command. `--key-header`, `--namespace` and `--deployment` change the other defaults.
+- Repeat `--ticket` for several prefixes; without it you hear of every project in the shared log. A ticket that
+  did not start on Linear or GitHub has no name and is left out when you filter.
+- Monitor ends after 30 minutes: start it again with the same command at once. The `--state` file makes the new
+  run go on where the last one stopped, without repeats. Use one file per watcher.
+- On a line, handle that question as in step 0 of the tick. The line does not carry the question; read the
+  session.
+- `no log for 3 rounds` means that you hear of no question until `the log can be read again`. Tell the owner
+  when the gateway refused the key. `question watcher stopped` names what to correct before the next start.
+- The recurring check stays: a question asked just before the control plane restarts can be missing from the log.
+
 ## One command per tick
 
 Collect the GitHub state in one shell call so a quiet tick stays cheap:
@@ -66,7 +97,7 @@ Read the cluster read-only: with a cluster MCP server's log, resource and metric
 deployment, time window and filter, or with `kubectl` where you have credentials:
 
 ```sh
-kubectl -n <dsh namespace> logs deploy/<control plane> --since=30m --timestamps | grep -E '<ticket hash>|built the tools|ready:'
+kubectl -n <dsh namespace> logs deploy/<control plane> --since=30m --timestamps | grep -E '<ticket hash>|built the tools|ready:|asks a person a question'
 kubectl -n <app namespace> get pods --no-headers
 kubectl -n <worker namespace> top pods
 ```
@@ -76,7 +107,7 @@ Prometheus answers the CPU question too:
 (without `container!=""` it counts about double).
 
 An empty `checks=` or a blank conclusion means CI is still running or never ran on that head. The PR list
-does not show a hand-back or a question: only the session does.
+does not show a hand-back or a question: the session does, and the log names the issue that asks.
 
 ## Choose the next issues
 
@@ -110,7 +141,8 @@ The last activity decides, not the status alone:
 
 | Session | Meaning |
 |---|---|
-| Last activity is a question, any status, even `complete` | The worker waits, even if it wrote that it continues with a default. Answer now. |
+| Last activity is a question, any status, even `complete` | The worker waits, even if it wrote that it continues with a default. Answer now if the plan or the issue settles it, else it is the owner's. |
+| `The question was answered in …` follows the question | Someone answered in another channel. Do not answer again. |
 | `complete`, with a PR and a hand-back reply or the issue In Review | Handed back: review it. |
 | `active`, but the log shows no worker start since you delegated | It waits for a slot, which other projects may be using. Not stuck; if a slot is free, tell the owner. |
 | Any, the issue is Done without a merged PR | dsh closed it without work, usually as a parent of finished sub-issues. Tell the owner; do not change the status yourself. |
