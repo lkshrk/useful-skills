@@ -79,26 +79,29 @@ does not show a hand-back or a question: only the session does.
 
 ## Choose the next issues
 
-`scripts/ready_issues.ts` works on JSON you save from the Linear tools; it needs no credential. Export the
-open issues of **one repository**, those in progress included, with `identifier`, `title`, `status`,
-`statusType`, `delegate`, `description` and `relations` (select `relationType` and, for its `issue`,
-`identifier`, `status` and `statusType`). Keep the files outside the repository.
+`scripts/ready_issues.ts` needs no credential, only two kinds of JSON files saved from the Linear tools,
+outside the repository:
+
+- **states**, fresh each time: the list call (`ListIssues` on the team or project, Todo and in progress,
+  all pages) with `select`: `identifier`, `title`, `status`, `statusType`, `priority`, `delegate`,
+  `archivedAt`, `subIssues` and `relations`; within `subIssues` and the relation's `issue` select
+  `identifier`, `status`, `statusType`, and take `relationType` too.
+- **descriptions**, once per new or edited issue: `RetrieveEntities` with `identifier` and `description`.
 
 ```sh
-bun <skill directory>/scripts/ready_issues.ts --slots <free slots for this repository> issues.json states.json
+bun <skill directory>/scripts/ready_issues.ts --slots <free slots for this repository> \
+  --states states.json descriptions.json
 ```
 
-- Pass as many files as the export has pages. A later file updates the fields it contains, so keep the
-  descriptions and per tick save only a fresh list without `description` (`states.json`). A new or edited
-  issue needs its description exported once.
-- Ready means: in Todo, not delegated, a valid description (`--require-design` where the workspace needs a
-  design link) and no open blocker. A blocker that is Done or canceled does not count: check yourself that
-  a finished one is on the main branch.
-- Overlaps compare the `## Files` entries, globs and directories included, among ready issues and with work
-  in progress. `[name]` is read literally, as in route directories.
-- The suggestion is the largest set without an overlap; on a tie, the order of the export decides. It knows
-  nothing of the plan, owner gates, sub-issues, workflow files or files an issue forgot to list. Check
-  those before you delegate.
+- Save the tool's answer unchanged. If the harness shows a large answer only as a pointer or an excerpt,
+  fetch the whole stored answer the way it describes, or list fewer issues per page (`limit`, `skip`) and
+  pass `--states` once per page. Never fill a gap from memory.
+- **One repository per run**; the script cannot tell them apart. Filter the list by its project or
+  repository label, and delete entries that belong elsewhere from the states file.
+- Ready: in Todo, not delegated, no sub-issues, valid (`--require-design` where the workspace needs a design
+  link), no open blocker. Check yourself that a Done blocker is on the main branch.
+- The suggestion is the largest set without shared files; ties follow the list's order, not the priority.
+  It does not know the plan, owner gates, workflow files or files an issue forgot to list.
 
 ## What a session's state means
 
@@ -137,8 +140,8 @@ Linear allows 2500 requests per hour per credential, and other agents may share 
 list call for the states of the delegated issues (and sessions, if your tools list them) and one small read
 of the last activity per issue that is not handed back. The check one minute after delegating is one read
 more. Once an issue is handed back, the list, the PR and the log are enough until you send findings. Never
-re-read a full issue description that has not changed; the export above keeps them. When a write is refused with a rate-limit error it was not posted: wait
-and retry it.
+re-read a full issue description that has not changed; the saved descriptions keep it. When a write is
+refused with a rate-limit error it was not posted: wait and retry it.
 
 ## Waiting for one PR
 

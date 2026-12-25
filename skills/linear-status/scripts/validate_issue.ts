@@ -42,7 +42,7 @@ export type ParsedIssue = {
 
 export type IssueOptions = { allowNoDesign?: boolean };
 
-export type IssueResult = { warnings: IssueWarning[] } & (
+export type IssueResult = { warnings: IssueWarning[]; unclearFiles: string[] } & (
   | { ok: true; issue: ParsedIssue }
   | { ok: false; errors: IssueError[]; files: string[] }
 );
@@ -127,6 +127,16 @@ function fileEntry(item: string): string {
   return /^`([^`]+)`/.exec(item)?.[1]?.trim() ?? item.split(/\s+/)[0] ?? "";
 }
 
+function namesOnePath(item: string): boolean {
+  const span = /^`([^`]+)`([^`]*)$/.exec(item);
+  if (!span && item.includes("`")) return false;
+  const path = span?.[1]?.trim() ?? fileEntry(item);
+  const rest = span?.[2] ?? item.slice(path.length);
+  if (path === "" || /[\s<>"|]|\]\(|[,;:]$|^\*\*[^*/]/.test(path) || /,/.test(path.replace(/\{[^{}]*\}/g, ""))) return false;
+  if (/\S\/\S|[\w-]{2,}\.[A-Za-z]\w*/.test(rest)) return false;
+  return span !== null || /[./*]/.test(path) || rest.trim() === "" || /^\s+[(–—-]/.test(rest);
+}
+
 function pathProblem(path: string): string | undefined {
   if (path.startsWith("/") || path.startsWith("~") || /^[A-Za-z]:[\\/]/.test(path)) return "is absolute";
   if (path.split(/[\\/]/).includes("..")) return "leaves the repository";
@@ -195,6 +205,7 @@ export function validateIssue(description: string, opts: IssueOptions = {}): Iss
   }
 
   const sections = Object.fromEntries(ISSUE_SECTIONS.map((s) => [s.key, ""])) as Record<IssueSectionKey, string>;
+  const unclearFiles: string[] = [];
   const parsed: Omit<ParsedIssue, "sections"> = { designLinks: [], files: [], acceptance: [], tests: [], verify: [] };
 
   for (const def of ISSUE_SECTIONS) {
@@ -225,6 +236,7 @@ export function validateIssue(description: string, opts: IssueOptions = {}): Iss
           fail("not_list_item", `'${line.trim()}' is not a list item`);
           continue;
         }
+        if (!namesOnePath(item.trim())) unclearFiles.push(item.trim());
         const path = fileEntry(item.trim());
         const problem = pathProblem(path);
         if (problem) fail("bad_path", `'${path}' ${problem}`);
@@ -241,7 +253,9 @@ export function validateIssue(description: string, opts: IssueOptions = {}): Iss
   }
 
   const warnings = issueWarnings(parsed.files, listItemBlocks(found.get("constraints") ?? []));
-  return errors.length > 0 ? { ok: false, errors, files: parsed.files, warnings } : { ok: true, issue: { sections, ...parsed }, warnings };
+  return errors.length > 0
+    ? { ok: false, errors, files: parsed.files, unclearFiles, warnings }
+    : { ok: true, issue: { sections, ...parsed }, unclearFiles, warnings };
 }
 
 async function main(argv: string[]): Promise<number> {
