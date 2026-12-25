@@ -68,6 +68,8 @@ moves to Todo only when it passes.
 A product rule in `## Constraints` says who decided it: `Owner decision (YYYY-MM-DD): …` or `Proposal: …`.
 Only the owner turns a proposal into a decision. A proposal may be built, but code, documentation and
 comments never present it as decided; treat a rule without a marker or a known source as a proposal.
+`Proposal` does not replace asking: a material question needs an answer or an explicitly accepted unknown
+before the issue moves to Todo.
 
 Questions during refinement are comments that mention the human; answers are folded back into the
 description.

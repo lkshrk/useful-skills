@@ -186,6 +186,30 @@ describe('validateIssue', () => {
     expect(validateIssue(body({ Constraints: marked })).warnings).toEqual([])
   })
 
+  test('does not ask for a date on open questions about an owner decision', () => {
+    for (const item of [
+      'Owner decision needed: x',
+      'Owner decision pending: ask',
+      'Owner decision on retries is in the doc: see link',
+    ]) {
+      expect(validateIssue(body({ Constraints: `- ${item}` })).warnings).toEqual([])
+    }
+  })
+
+  test('looks for the date in the whole list item, not in its neighbours', () => {
+    const warnings = (constraints: string) =>
+      validateIssue(body({ Constraints: constraints })).warnings.map((w) => w.code)
+    expect(warnings('- Owner decision: keep the old route\n  (2026-01-31, comment)')).toEqual([])
+    expect(warnings('- Owner decision: keep the old route\n\n  Decided 2026-01-31.')).toEqual([])
+    expect(warnings('- Owner decision: keep the old route\n  - decided 2026-01-31')).toEqual([])
+    expect(warnings('- Owner decision: keep the old route\n- Deadline 2026-01-31')).toEqual(['undated_decision'])
+    expect(warnings('- Owner decision: keep the old route\n\nChecked on 2026-01-31.')).toEqual(['undated_decision'])
+    expect(warnings('- Rules:\n  - Owner decision: keep the old route\n- Deadline 2026-01-31')).toEqual([
+      'undated_decision',
+    ])
+    expect(warnings('```\n- Owner decision: example\n```')).toEqual([])
+  })
+
   test('reports warnings next to errors', () => {
     const r = validateIssue(body({ Goal: null, Constraints: '- Owner decision: keep the old route' }))
     expect(r.ok).toBe(false)

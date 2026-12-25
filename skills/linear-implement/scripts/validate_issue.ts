@@ -67,7 +67,7 @@ const FENCE = /^\s{0,3}(```|~~~)/;
 const LIST_ITEM = /^\s{0,3}(?:[-*+]|\d+[.)])\s+(.*)$/;
 const NONE = /^none\.?$/i;
 const WORKFLOW_FILE = /^(?:\.\/)?\.github\/workflows\//;
-const OWNER_DECISION = /^\W*owner decision\b[^:]*:/i;
+const OWNER_DECISION = /^[\W_]*owner decision[*_`\s]*(?:\([^)]*\)[*_`\s]*)?:/i;
 const ISO_DATE = /\d{4}-\d{2}-\d{2}/;
 const LINK = /\]\((https?:\/\/[^)\s]+)\)|(?<!\()(https?:\/\/[^\s)>\]]+)/g;
 
@@ -100,6 +100,27 @@ function listItems(lines: readonly string[]): string[] {
     if (item) items.push(item.replace(/^\[[ xX]\]\s+/, "").trim());
   }
   return items;
+}
+
+function listItemBlocks(lines: readonly string[]): string[] {
+  const blocks: string[] = [];
+  let open: { indent: number; index: number }[] = [];
+  let fence = false;
+  let afterBlank = false;
+  for (const line of lines) {
+    const marker = FENCE.test(line);
+    const indent = line.search(/\S/);
+    const item = fence || marker ? undefined : LIST_ITEM.exec(line)?.[1];
+    if (indent >= 0 && !fence && (item !== undefined || afterBlank)) open = open.filter((o) => o.indent < indent);
+    for (const o of open) blocks[o.index] += `\n${line.trim()}`;
+    if (item !== undefined) {
+      open.push({ indent, index: blocks.length });
+      blocks.push(item.replace(/^\[[ xX]\]\s+/, "").trim());
+    }
+    if (marker) fence = !fence;
+    afterBlank = indent < 0;
+  }
+  return blocks;
 }
 
 function fileEntry(item: string): string {
@@ -143,7 +164,11 @@ function issueWarnings(files: readonly string[], constraints: readonly string[])
   }
   for (const item of constraints) {
     if (!OWNER_DECISION.test(item) || ISO_DATE.test(item)) continue;
-    out.push({ code: "undated_decision", section: "Constraints", message: `## Constraints: '${item}' has no date (YYYY-MM-DD)` });
+    out.push({
+      code: "undated_decision",
+      section: "Constraints",
+      message: `## Constraints: '${item.split("\n")[0]}' has no date; add the day the owner decided, or mark it as Proposal`,
+    });
   }
   return out;
 }
@@ -215,7 +240,7 @@ export function validateIssue(description: string, opts: IssueOptions = {}): Iss
     }
   }
 
-  const warnings = issueWarnings(parsed.files, listItems(found.get("constraints") ?? []));
+  const warnings = issueWarnings(parsed.files, listItemBlocks(found.get("constraints") ?? []));
   return errors.length > 0 ? { ok: false, errors, warnings } : { ok: true, issue: { sections, ...parsed }, warnings };
 }
 

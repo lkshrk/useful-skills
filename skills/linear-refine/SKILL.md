@@ -36,13 +36,16 @@ truth:
 - **"Tests stay unchanged"**: read how those tests observe the code. If the change breaks that, name the
   tests that have to change.
 - **Deleted code**: name the kept code that only the deleted tests cover, and add its replacement tests to
-  `## Tests expected`. Run any search in `## Verify` on main first and record its current result; a search
-  that already finds nothing proves nothing.
+  `## Tests expected`. Run any search in `## Verify` on main first and record its current result. It must find
+  something, and every hit must be something the issue removes; narrow a search that also matches kept
+  code, since it can never come back empty.
 - **Database changes**: state in `## Constraints` what old code does on the new schema and what new code
   does on the old one.
 - **Sub-issues**: if the issue has sub-issues and its own `## Verify`, warn the human
-  (`docs/workflow.md` → Splitting And Parents).
-- **Repository label**: compare it with the repository the team or project maps to. On a mismatch, ask.
+  (`docs/workflow.md` → Splitting And Parents). It stays out of Todo until its remaining work has moved to
+  a sub-issue.
+- **Repository label**: compare it with the repository the team or project maps to. On a mismatch,
+  or if the mapping is not known, ask.
 
 ## 3. Questions
 
@@ -55,6 +58,8 @@ If ambiguity remains, ask exactly one concrete question at a time, each with you
 the evidence for it. After each answer, restate the decision, update your draft, and continue with the
 next open branch. Record a product rule the owner decided as `Owner decision (YYYY-MM-DD): …` in
 `## Constraints`, and any other product rule, including your own recommendation, as `Proposal: …`.
+`Proposal` does not replace asking: a material question still needs an answer or an accepted unknown before
+the issue moves to Todo.
 Use `grill-me` or `grill-with-docs` if installed; the rule is the same without them.
 An unknown the human explicitly accepts goes into `## Constraints` as `Accepted unknown: …`.
 
@@ -78,7 +83,8 @@ Fill every section of `templates/issue.md` in the issue description, keeping any
 
 An issue too large for one worktree session is split into child issues, each with its own valid
 description; the parent keeps the shared context. Edits to `.github/workflows/` get their own issue unless
-the worker is known to have permission to push them.
+the worker is known to have permission to push them. Link the two with `blocked by`: the code issue waits if
+the code does not work without the workflow change, otherwise the workflow issue waits.
 
 ## 5. Validate And Hand Off
 
