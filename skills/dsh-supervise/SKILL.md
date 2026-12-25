@@ -76,15 +76,18 @@ Delegate an issue only when all of this holds:
    app.
 4. From then on do not change the issue's status, description or labels. Everything later (answers, new
    facts about main, review findings) goes into its session thread.
-5. One minute later, read the issue's state and check in the control-plane log that a worker started.
+5. One minute later, read the issue's state, find the worker's start in the control-plane log and record
+   its time and pod in the plan.
 
 ## 3. Supervision tick
 
 Set a recurring check, about every 10 minutes (prompt and commands: `docs/tick.md`). It lives only in the
 session: a new session sets it up again. Keep to the Linear budget given there.
 
-Each tick reads, for every delegated issue in your scope that is not Done:
+Each tick reads, for every delegated issue whose merge is not yet recorded in the plan:
 
+- its state. Done without a merged PR means dsh closed it without work, probably because its sub-issues
+  are all finished: tell the owner, do not change the status yourself;
 - the branch and PR: last commit time, mergeable state, CI on the head;
 - the last activity of its session, until it has handed back. A question shows nowhere else: the session
   can read `complete` while the issue stays in Todo. Answer it in the thread from the plan and the issue;
@@ -92,13 +95,13 @@ Each tick reads, for every delegated issue in your scope that is not Done:
 - the worker's liveness from the control plane, read-only;
 - for merges since the last tick, the rollout (step 6).
 
-A silent worker is stuck only when, for 30 minutes, the control plane shows no activity for its ticket
-**and** there is no new commit or thread reply **and** its pod uses almost no CPU (builds and tests log
-nothing). If you cannot read these, ask the owner first. Re-delegate only after a reminder in the thread
-was followed by continued silence: say so in the thread, clear the delegate, set it again.
+An issue whose worker never started waits for a slot; it is not stuck. A started worker may be stuck only
+when, for 30 minutes, the control plane shows no activity for its ticket **and** there is no new commit or
+thread reply **and** its pod is idle (builds and tests log nothing) or cannot be read. Ask in the thread
+first. Re-delegate only when the silence continues: say so there, clear the delegate, set it again.
 
-A tick is finished only when no worker slot is free, or no unblocked issue in your scope without file
-overlap is left undelegated.
+A tick is finished only when no worker slot is free, or no unblocked issue of the plan without file overlap
+is left undelegated. Suggest ready issues outside the plan to the owner.
 
 ## 4. Review
 
@@ -136,7 +139,8 @@ Only inside the recorded merge authority; an owner gate is asked for, never assu
    <approved head>`) with your own subject and body: Conventional Commits, `Fixes ABC-123` in the body.
    The worker's PR body does not go to the main branch. Name related issues without a magic word ("see
    ABC-124"): `refs ABC-124` moves an open issue to In Review.
-4. dsh closes its issue when the PR merges; check that it did. Then delegate what the merge unblocks.
+4. dsh closes its issue when the PR merges; check that it did and record the merge in the plan. Then
+   delegate what the merge unblocks.
 
 ## 6. Verify after merge
 
