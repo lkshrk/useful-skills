@@ -18,8 +18,8 @@ one command that runs a checkout's tests the way CI does.
   `--maxWorkers`), or it starts one worker per core and runs out of memory.
 - **Cleanup:** label everything the runner starts with `scripts/review_containers.sh label $$`. In an `EXIT`
   trap, `finish $$` removes it and prints `REVIEW OUT OF MEMORY` when the suite or a service hit its memory
-  limit. The tests then fail like ordinary failures, so start containers without `--rm`, which discards
-  that fact.
+  limit; a run that passed then ends with exit code 3. Start containers without `--rm`, which discards that
+  fact.
 - **Leftovers:** a killed run skips its trap. `scripts/review_containers.sh clean` at the start of the next
   one removes a container or network only when the process in its label has ended. It leaves what has no
   label or comes from another boot, user or namespace. Never clean up by name or age.
@@ -58,7 +58,7 @@ suite_limits=(--cpus 3 --memory 6g --memory-swap 6g)
 postgres_limits=(--cpus 1 --memory 2g --memory-swap 2g)
 
 run="review-$$"
-trap 'bash "$containers" finish $$ || true' EXIT
+trap 'rc=$?; f=0; bash "$containers" finish $$ || f=$?; ((f != 3 || rc != 0)) || rc=3; exit $rc' EXIT
 docker network create --label "$label" "$run" >/dev/null
 docker run -d --name "$run-postgres" --label "$label" "${postgres_limits[@]}" \
   --network "$run" --network-alias postgres \
@@ -81,7 +81,7 @@ common=(--label "$label" "${suite_limits[@]}" -e PYTEST_XDIST_AUTO_NUM_WORKERS=3
   docker run --name "$run-sync" "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; uv sync --frozen >/dev/null'
 ) 9>"/tmp/review-$key.lock"
 
-docker run --name "$run-suite" --network "$run" \
+docker run --init --name "$run-suite" --network "$run" \
   -e DATABASE_URL=postgresql+psycopg://app:app@postgres:5432/app -e UV_NO_SYNC=1 -e UV_FROZEN=1 \
   "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; exec "$@"' review "$@"
 ```

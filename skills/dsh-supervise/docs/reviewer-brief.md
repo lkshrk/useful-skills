@@ -29,6 +29,8 @@ Steps:
 3. Run the issue's Verify block and report real results: pass, fail and skip counts, and the reason for
    every skip. A skipped test is not evidence. Use <runner command> for anything that needs <database,
    tools>. Report the state of CI on the head and whether GitHub reports the PR mergeable.
+   If the runner prints `REVIEW OUT OF MEMORY`, the run is not evidence, even when it passes: report it
+   and run it again.
 4. Attack <the risky part> yourself, beyond the PR's own tests: <the cases, one per line, each with the
    behaviour that must hold>. Write and run throwaway tests for cases the PR does not cover, then delete
    them.

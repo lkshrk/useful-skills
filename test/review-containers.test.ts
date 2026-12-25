@@ -47,7 +47,7 @@ case "$command" in
 esac
 `;
 
-const id = (n: number) => String(n).repeat(64).slice(0, 64);
+const id = (n: number) => n.toString(16).repeat(64).slice(0, 64);
 
 describe.if(process.platform === "linux")("review_containers.sh", () => {
   let dir: string;
@@ -136,11 +136,11 @@ describe.if(process.platform === "linux")("review_containers.sh", () => {
   test("clean leaves another boot, PID namespace, time namespace or user, and broken labels", async () => {
     const parts = (await endedOwner()).split("/");
     const owners = [0, 1, 2, 3].map((i) => parts.with(i, "7").join("/"));
-    owners.push(parts.with(4, "").join("/"), parts.slice(0, 5).join("/"), "garbage", "");
+    owners.push(parts.with(4, "").join("/"), parts.with(4, "0").join("/"), parts.slice(0, 5).join("/"), "garbage", "");
     owners.forEach((owner, i) => add("container", i + 1, `c${i}`, owner));
     const result = run("clean");
-    expect(left("container")).toHaveLength(8);
-    expect(result.stderr.match(/cannot tell whether its review still runs/g)).toHaveLength(8);
+    expect(left("container")).toHaveLength(9);
+    expect(result.stderr.match(/cannot tell whether its review still runs/g)).toHaveLength(9);
     expect(result.status).toBe(0);
   });
 
@@ -172,9 +172,26 @@ describe.if(process.platform === "linux")("review_containers.sh", () => {
     expect(result.stderr).toBe(
       "REVIEW OUT OF MEMORY: review-1-postgres hit its memory limit, so its test results are not valid\n",
     );
-    expect(result.status).toBe(0);
+    expect(result.status).toBe(3);
     expect(left("container")).toEqual(["dead"]);
     expect(left("network")).toEqual([]);
+  });
+
+  test("the documented trap turns only a passing run into exit 3 after a memory kill", () => {
+    const guide = readFileSync(path.resolve(import.meta.dir, "../skills/dsh-supervise/docs/review-runner.md"), "utf8");
+    const trap = /^trap .* EXIT$/m.exec(guide)![0];
+    const runner = `set -euo pipefail
+containers="${SCRIPT}"; ${trap}
+label="$(bash "$containers" label $$)"
+mkdir "${dir}/container/${id(1)}"; cd "${dir}/container/${id(1)}"
+echo postgres > name; printf %s "\${label#*=}" > label; [[ "$1" != oom ]] || touch oom
+cd /; bash -c "exit $2"`;
+    const exit = (...args: string[]) =>
+      spawnSync("bash", ["-c", runner, "runner", ...args], {
+        env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+      }).status;
+    expect([exit("oom", "0"), exit("oom", "7"), exit("fine", "0"), exit("fine", "7")]).toEqual([3, 7, 0, 7]);
+    expect(left("container")).toEqual([]);
   });
 
   test("refuses a process that does not exist and bad usage", async () => {

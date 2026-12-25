@@ -77,7 +77,7 @@ remove() {
 clean() {
   local kind ids id name owner oom here pattern
   here="$(scope)" || die "cannot read /proc"
-  pattern="^\"$here/([0-9]+)/([0-9]+)\"$"
+  pattern="^\"$here/([1-9][0-9]*)/([0-9]+)\"$"
   for kind in container network; do
     ids="$(list "$kind" "label=$KEY")" || exit 1
     for id in $ids; do
@@ -92,17 +92,21 @@ clean() {
 }
 
 finish() {
-  local kind ids id name owner oom label
+  local kind ids id name owner oom label rc=0
   label="$(label "$1")" || exit 1
   for kind in container network; do
     ids="$(list "$kind" "label=$label")" || exit 1
     for id in $ids; do
       inspect "$kind" "$id" || continue
       [[ "$owner" == "\"${label#*=}\"" ]] || continue
-      [[ "$oom" != true ]] || echo "REVIEW OUT OF MEMORY: $name hit its memory limit, so its test results are not valid" >&2
+      if [[ "$oom" == true ]]; then
+        echo "REVIEW OUT OF MEMORY: $name hit its memory limit, so its test results are not valid" >&2
+        rc=3
+      fi
       remove "$kind" "$id" || true
     done
   done
+  return "$rc"
 }
 
 label() {
