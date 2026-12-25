@@ -1,44 +1,79 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 const SCRIPT = path.resolve(import.meta.dir, "../skills/dsh-supervise/scripts/review_containers.sh");
 
-describe.if(process.platform === "linux")("review_containers.sh", () => {
-  let dir: string;
-  beforeAll(() => {
-    dir = mkdtempSync(path.join(tmpdir(), "review-containers-"));
-    writeFileSync(
-      path.join(dir, "docker"),
-      `#!/usr/bin/env bash
-case "$1 $2" in
-  "ps -a") [[ "$*" == *"--filter label=dsh-review.owner "* ]] && cat "${dir}/containers" ;;
-  "network ls") [[ "$*" == *"--filter label=dsh-review.owner "* ]] && cat "${dir}/networks" ;;
-  *" rm") echo "$*" >> "${dir}/removed"; [[ "$*" != *stuck* ]] ;;
+// Stands in for Docker: one directory per object, looked up by full id, then name, then id prefix.
+const FAKE_DOCKER = `#!/usr/bin/env bash
+root="$(dirname "$0")"
+echo "$*" >> "$root/calls"
+[[ ! -e "$root/hang" ]] || exec sleep 30
+kind="$1"; command="$2"; target="\${!#}"
+[[ "$1 $2" != "ps -a" ]] || { kind=container; command=ls; }
+cd "$root/$kind"
+find_id() {
+  [[ -d "$1" ]] && { echo "$1"; return; }
+  for d in *; do [[ -d "$d" && "$(cat "$d/name")" == "$1" ]] && { echo "$d"; return; }; done
+  for d in *; do [[ "$d" == "$1"* ]] && { echo "$d"; return; }; done
+  return 1
+}
+case "$command" in
+  ls)
+    [[ "$*" =~ --filter\\ (label|id)=([^ ]+) ]]; field="\${BASH_REMATCH[1]}"; value="\${BASH_REMATCH[2]}"
+    for d in *; do
+      [[ -d "$d" ]] || continue
+      if [[ "$field" == id ]]; then [[ "$d" == "$value"* ]] || continue
+      else
+        [[ -e "$d/label" ]] || continue
+        [[ "$value" != *=* || "$(cat "$d/label")" == "\${value#*=}" ]] || continue
+      fi
+      id="$d"; [[ "$*" == *--no-trunc* ]] || id="\${d:0:12}"
+      if [[ "$*" == *--format* ]]; then echo "$id $(cat "$d/name") $(cat "$d/label")"; else echo "$id"; fi
+    done ;;
+  inspect)
+    id="$(find_id "$target")" || { echo "No such object" >&2; exit 1; }
+    oom=false; [[ ! -e "$id/oom" ]] || oom=true
+    label="$(cat "$id/label")"; [[ "$*" != *json* ]] || label="\\"\${label//$'\\n'/\\\\n}\\""
+    echo "$(cat "$id/name") $oom $label" ;;
+  rm)
+    id="$(find_id "$target")" || { echo "No such object" >&2; exit 1; }
+    [[ ! -e "$id/raced" ]] || { rm -r "$id"; echo "removal is already in progress" >&2; exit 1; }
+    [[ ! -e "$id/stuck" ]] || { echo "permission denied" >&2; exit 1; }
+    rm -r "$id" ;;
   *) exit 9 ;;
 esac
-`,
-    );
+`;
+
+const id = (n: number) => String(n).repeat(64).slice(0, 64);
+
+describe.if(process.platform === "linux")("review_containers.sh", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "review-containers-"));
+    for (const kind of ["container", "network"]) mkdirSync(path.join(dir, kind));
+    writeFileSync(path.join(dir, "docker"), FAKE_DOCKER);
     chmodSync(path.join(dir, "docker"), 0o755);
   });
-  afterAll(() => rmSync(dir, { recursive: true }));
+  afterEach(() => rmSync(dir, { recursive: true }));
 
-  const run = (...args: string[]) =>
-    spawnSync("bash", [SCRIPT, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}` } });
-
-  const ownerOf = (pid: number) => run("label", String(pid)).stdout.trim().replace(/^dsh-review\.owner=/, "");
-
-  const clean = (containers: string[], networks: string[] = []) => {
-    const lines = (l: string[]) => l.map((x) => `${x}\n`).join("");
-    writeFileSync(path.join(dir, "containers"), lines(containers));
-    writeFileSync(path.join(dir, "networks"), lines(networks));
-    rmSync(path.join(dir, "removed"), { force: true });
-    const result = run("clean");
-    const log = path.join(dir, "removed");
-    return { ...result, removed: existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [] };
+  type Kind = "container" | "network";
+  const add = (kind: Kind, n: number, name: string, label?: string, flag?: string) => {
+    const target = path.join(dir, kind, id(n));
+    mkdirSync(target);
+    writeFileSync(path.join(target, "name"), name);
+    if (label !== undefined) writeFileSync(path.join(target, "label"), label);
+    if (flag) writeFileSync(path.join(target, flag), "");
   };
+  const left = (kind: Kind) => readdirSync(path.join(dir, kind)).map((d) => readFileSync(path.join(dir, kind, d, "name"), "utf8")).sort();
+  const run = (...args: string[]) =>
+    spawnSync("bash", [SCRIPT, ...args], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, REVIEW_DOCKER_TIMEOUT: "1" },
+    });
+  const ownerOf = (pid: number) => run("label", String(pid)).stdout.trim().replace(/^dsh-review\.owner=/, "");
 
   async function endedOwner(): Promise<string> {
     const child = spawn("sleep", ["60"]);
@@ -49,45 +84,104 @@ esac
     return owner;
   }
 
-  test("removes the containers and networks of a killed run and keeps those of a running one", async () => {
+  test("clean removes what a killed run left and keeps what a running one uses", async () => {
     const ended = await endedOwner();
     const running = ownerOf(process.pid);
-    const result = clean([`c1 dead ${ended}`, `c2 alive ${running}`], [`n1 dead ${ended}`, `n2 alive ${running}`]);
-    expect(result.removed).toEqual(["container rm -f c1", "network rm -f n1"]);
+    for (const kind of ["container", "network"] as const) {
+      add(kind, 1, "dead", ended);
+      add(kind, 2, "alive", running);
+      add(kind, 3, "unlabelled");
+    }
+    const result = run("clean");
     expect(result.status).toBe(0);
+    expect(left("container")).toEqual(["alive", "unlabelled"]);
+    expect(left("network")).toEqual(["alive", "unlabelled"]);
+    expect(readFileSync(path.join(dir, "calls"), "utf8")).toContain(`container rm -f -v ${id(1)}`);
+  });
+
+  test("an object named like the short id of a leftover is not hit", async () => {
+    const ended = await endedOwner();
+    for (const kind of ["container", "network"] as const) {
+      add(kind, 1, "dead", ended);
+      add(kind, 2, id(1).slice(0, 12));
+    }
+    run("clean");
+    expect(left("container")).toEqual([id(1).slice(0, 12)]);
+    expect(left("network")).toEqual([id(1).slice(0, 12)]);
+  });
+
+  test("a line break in a foreign label cannot name another container", async () => {
+    const ended = await endedOwner();
+    add("container", 1, "victim");
+    add("container", 2, "foreign", `x\n${id(1)} victim ${ended}`);
+    add("container", 3, "appended", `${ended}\nx`);
+    const result = run("clean");
+    expect(left("container")).toEqual(["appended", "foreign", "victim"]);
+    expect(result.stderr.match(/cannot tell whether its review still runs/g)).toHaveLength(2);
+  });
+
+  test("the label names the process with everything its id depends on", () => {
+    const namespace = (kind: string) => readlinkSync(`/proc/self/ns/${kind}`).replace(/\D/g, "");
+    const boot = readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim();
+    const scope = [boot, namespace("pid"), namespace("time"), process.getuid!(), process.pid].join("/");
+    expect(ownerOf(process.pid)).toMatch(new RegExp(`^${scope}/[1-9]\\d*$`));
   });
 
   test("a reused process id does not keep a leftover", () => {
-    const owner = ownerOf(process.pid).replace(/\d+$/, "1");
-    expect(clean([`c1 reused ${owner}`]).removed).toEqual(["container rm -f c1"]);
+    add("container", 1, "reused", ownerOf(process.pid).replace(/\d+$/, "1"));
+    run("clean");
+    expect(left("container")).toEqual([]);
   });
 
-  test("leaves what it cannot attribute", async () => {
-    const [boot, namespace, uid, pid, start] = (await endedOwner()).split("/");
-    const owners = [
-      ["other-boot", namespace, uid, pid, start],
-      [boot, "1", uid, pid, start],
-      [boot, namespace, "99999", pid, start],
-      [boot, namespace, uid, "", start],
-      [boot, namespace, uid, pid],
-      ["garbage"],
-    ].map((o) => o.join("/"));
-    const result = clean([...owners.map((o, i) => `c${i} name${i} ${o}`), "c9 nolabel"]);
-    expect(result.removed).toEqual([]);
-    expect(result.stderr.match(/cannot tell whether its review still runs/g)).toHaveLength(7);
+  test("clean leaves another boot, PID namespace, time namespace or user, and broken labels", async () => {
+    const parts = (await endedOwner()).split("/");
+    const owners = [0, 1, 2, 3].map((i) => parts.with(i, "7").join("/"));
+    owners.push(parts.with(4, "").join("/"), parts.slice(0, 5).join("/"), "garbage", "");
+    owners.forEach((owner, i) => add("container", i + 1, `c${i}`, owner));
+    const result = run("clean");
+    expect(left("container")).toHaveLength(8);
+    expect(result.stderr.match(/cannot tell whether its review still runs/g)).toHaveLength(8);
     expect(result.status).toBe(0);
   });
 
-  test("a failed removal is reported and does not stop the others", async () => {
+  test("a failed removal is reported unless another cleanup was faster", async () => {
     const ended = await endedOwner();
-    const result = clean([`stuck s ${ended}`, `c2 dead ${ended}`]);
-    expect(result.removed).toEqual(["container rm -f stuck", "container rm -f c2"]);
-    expect(result.stderr).toContain("could not remove container s");
+    add("container", 1, "stuck", ended, "stuck");
+    add("container", 2, "raced", ended, "raced");
+    add("container", 3, "dead", ended);
+    const result = run("clean");
+    expect(left("container")).toEqual(["stuck"]);
+    expect(result.stderr).toContain("could not remove container stuck: permission denied");
+    expect(result.stderr).not.toContain("could not remove container raced");
+  }, 15000);
+
+  test("a Docker that hangs ends the cleanup with a clear message", () => {
+    writeFileSync(path.join(dir, "hang"), "");
+    const result = run("clean");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("Docker did not answer 'docker ps -a' within 1 s");
+  }, 15000);
+
+  test("finish names a container that ran out of memory and removes only this run's objects", async () => {
+    const mine = ownerOf(process.pid);
+    add("container", 1, "review-1-suite", mine);
+    add("container", 2, "review-1-postgres", mine, "oom");
+    add("container", 3, "dead", await endedOwner(), "oom");
+    add("network", 4, "review-1", mine);
+    const result = run("finish", String(process.pid));
+    expect(result.stderr).toBe(
+      "REVIEW OUT OF MEMORY: review-1-postgres hit its memory limit, so its test results are not valid\n",
+    );
+    expect(result.status).toBe(0);
+    expect(left("container")).toEqual(["dead"]);
+    expect(left("network")).toEqual([]);
   });
 
-  test("refuses a label for a process that does not exist", async () => {
-    const pid = (await endedOwner()).split("/")[3];
-    expect(run("label", pid).status).toBe(1);
-    expect(run("label").status).toBe(1);
+  test("refuses a process that does not exist and bad usage", async () => {
+    const pid = (await endedOwner()).split("/")[4];
+    for (const args of [["label", pid], ["finish", pid], ["label"], ["label", "x"], ["clean", "x"], []]) {
+      expect(run(...args).status).toBe(1);
+    }
+    expect(existsSync(path.join(dir, "calls"))).toBe(false);
   });
 });

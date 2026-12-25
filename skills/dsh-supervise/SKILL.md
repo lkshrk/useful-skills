@@ -114,8 +114,8 @@ Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.m
   worktree until the PR is merged, so the same reviewer can check the next round.
 - It runs the issue's Verify block and reports pass, fail and skip counts with every skip reason. A
   skipped test is not evidence: give it a runner that has what CI has (`docs/review-runner.md`). The runner
-  limits each review to 4 CPUs and 8 GiB; at most three heavy test runs at once, because an overloaded
-  machine makes tests flaky.
+  limits each review to 4 CPUs and 8 GiB. At most two heavy test runs at once, fewer when the machine
+  cannot spare that for each: an overloaded machine makes tests flaky.
 - It attacks the part where a mistake costs most with throwaway probes: the safety rule, the state
   machine, the migration, the boundary case.
 - A change that ships a migration, a scheduled job or new error handling gets a second reviewer for

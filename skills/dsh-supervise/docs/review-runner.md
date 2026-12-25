@@ -12,15 +12,17 @@ one command that runs a checkout's tests the way CI does.
   once, under a local tag. It already contains the tools the tests need.
 - **Services:** start what the CI job declares as services (for example Postgres with the same user,
   password and database) on a private Docker network, with the data directory on tmpfs. Name the
-  containers and the network after the script's process id and remove them in an `EXIT` trap, so parallel
-  reviews do not collide.
+  containers and the network after the script's process id, so parallel reviews do not collide.
 - **Limits:** 4 CPUs and 8 GiB per review, split between the suite and its services, without swap. A limit
   does not change the number of cores a tool sees: set its worker count too (`GOMAXPROCS`, `pytest -n`,
   `--maxWorkers`), or it starts one worker per core and runs out of memory.
-- **Leftovers:** a killed run skips its trap. Label everything it starts with
-  `scripts/review_containers.sh label $$` and run `scripts/review_containers.sh clean` at the start. That
-  removes a container or network only when the process in its label has ended, and leaves what has no label
-  or comes from another boot, user or PID namespace. Never clean up by name or age.
+- **Cleanup:** label everything the runner starts with `scripts/review_containers.sh label $$`. In an `EXIT`
+  trap, `finish $$` removes it and prints `REVIEW OUT OF MEMORY` when the suite or a service hit its memory
+  limit. The tests then fail like ordinary failures, so start containers without `--rm`, which discards
+  that fact.
+- **Leftovers:** a killed run skips its trap. `scripts/review_containers.sh clean` at the start of the next
+  one removes a container or network only when the process in its label has ended. It leaves what has no
+  label or comes from another boot, user or namespace. Never clean up by name or age.
 - **No Docker inside:** the suite uses the runner's services through the CI variables. A container it
   starts itself has neither limit nor label. Run tests that cannot do without Docker on their own, one
   review at a time, and check afterwards that they removed their containers.
@@ -56,9 +58,9 @@ suite_limits=(--cpus 3 --memory 6g --memory-swap 6g)
 postgres_limits=(--cpus 1 --memory 2g --memory-swap 2g)
 
 run="review-$$"
-trap 'docker rm -f "$run-suite" "$run-postgres" >/dev/null 2>&1; docker network rm "$run" >/dev/null 2>&1' EXIT
+trap 'bash "$containers" finish $$ || true' EXIT
 docker network create --label "$label" "$run" >/dev/null
-docker run -d --rm --name "$run-postgres" --label "$label" "${postgres_limits[@]}" \
+docker run -d --name "$run-postgres" --label "$label" "${postgres_limits[@]}" \
   --network "$run" --network-alias postgres \
   -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=app \
   --tmpfs /var/lib/postgresql postgres:18-alpine >/dev/null
@@ -66,20 +68,20 @@ for _ in $(seq 1 60); do docker exec "$run-postgres" pg_isready -U app -q && bre
 
 key="$(sha256sum "$checkout/$PROJECT_DIR/uv.lock" | cut -c1-12)"
 volume="review-venv-$key"
-common=(--name "$run-suite" --label "$label" "${suite_limits[@]}" -e PYTEST_XDIST_AUTO_NUM_WORKERS=3
+common=(--label "$label" "${suite_limits[@]}" -e PYTEST_XDIST_AUTO_NUM_WORKERS=3
   --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e UV_PROJECT_ENVIRONMENT=/venv/env
   -e UV_CACHE_DIR=/venv/cache -e UV_LINK_MODE=copy -v "$checkout:/work"
-  -v "$(command -v uv):/usr/local/bin/uv:ro" --mount "type=volume,src=$volume,dst=/venv" -w "/work/$PROJECT_DIR")
+  -v "${UV_BIN:-$(command -v uv)}:/usr/local/bin/uv:ro" --mount "type=volume,src=$volume,dst=/venv" -w "/work/$PROJECT_DIR")
 (
   flock 9
   if ! docker volume inspect "$volume" >/dev/null 2>&1; then
     docker volume create "$volume" >/dev/null
-    docker run --rm -v "$volume:/venv" postgres:18-alpine chown "$(id -u):$(id -g)" /venv
+    docker run --rm --label "$label" -v "$volume:/venv" postgres:18-alpine chown "$(id -u):$(id -g)" /venv
   fi
-  docker run --rm "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; uv sync --frozen >/dev/null'
+  docker run --name "$run-sync" "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; uv sync --frozen >/dev/null'
 ) 9>"/tmp/review-$key.lock"
 
-docker run --rm --network "$run" \
+docker run --name "$run-suite" --network "$run" \
   -e DATABASE_URL=postgresql+psycopg://app:app@postgres:5432/app -e UV_NO_SYNC=1 -e UV_FROZEN=1 \
   "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; exec "$@"' review "$@"
 ```
@@ -87,11 +89,13 @@ docker run --rm --network "$run" \
 ## Check it before trusting it
 
 Run it once on the main branch with the tests that skipped locally. It is ready when the only skips left
-are ones CI also has. Compare the pass count with CI's for the same commit. Exit code 137 means the suite
-hit its memory limit: lower the worker count or move memory from the service to the suite.
+are ones CI also has. Compare the pass count with CI's for the same commit. After
+`REVIEW OUT OF MEMORY`, lower the worker count or move memory between the suite and the service, and run it
+again. A distribution's `uv` may need libraries the image lacks: then set `UV_BIN` to the standalone
+release binary.
 
-At most **three** reviews run a heavy suite at once, fewer when the machine cannot spare 4 CPUs and 8 GiB
-for each. A suite that must run outside the runner counts too; limit it with
+At most **two** reviews run a heavy suite at once, fewer when the machine cannot spare 4 CPUs and 8 GiB of
+available memory for each. A suite that must run outside the runner counts too; limit it with
 `systemd-run --user --scope -p CPUQuota=400% -p MemoryMax=8G -p MemorySwapMax=0 -- <command>`, which does
 not reach containers it starts.
 
