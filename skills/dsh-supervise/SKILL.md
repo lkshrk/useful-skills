@@ -19,8 +19,11 @@ Collect these from the owner or the repository's agent instructions; ask once fo
 - the Linear tools for setting an issue's delegate and for replying to a comment (a worker's session
   thread is the comment thread Linear opens on delegation; you reply to its root comment);
 - where the plan lives, and the repository's verify commands and CI workflow;
-- how to see what the workers are doing (the dsh control plane's log or status: namespace and
-  deployment) and the deployed application (URL, namespace, a test login);
+- your scope: the teams or projects you supervise. Never touch an issue outside it, even when it shows in
+  the shared control-plane log;
+- the worker limits, in total and per repository, and which repository each team or project maps to;
+- read-only access to the dsh control plane (namespace, deployment, and a cluster MCP log tool, or
+  `kubectl` where you have credentials) and to the deployed application (URL, namespace, a test login);
 - a scheduler in this harness (`CronCreate` in Claude Code). Without one, run step 3 by hand after every
   event and tell the owner that nothing checks while you are idle.
 
@@ -41,6 +44,8 @@ Collect these from the owner or the repository's agent instructions; ask once fo
 - When a permission check refuses an action, stop and tell the owner what you tried and why. Do not reach
   the same effect another way.
 - In a question to the owner, name the actor in each option ("Claude merges", "you merge"), never "I/you".
+  State the concrete harm or benefit, how long the data is kept and the side effects on other systems.
+  Recommend a privacy rule only with a concrete harm.
 
 ## 1. Plan
 
@@ -53,8 +58,13 @@ Write the plan before delegating (with `writing-plans` if installed). One task p
 
 ## 2. Delegate
 
-Delegate an issue only when it is in Todo, its description is a valid agent-format issue
-(`linear-refine`), and everything it depends on is on the main branch.
+Delegate an issue only when all of this holds:
+
+- it is in your scope and in Todo, its description is a valid agent-format issue (`linear-refine`), and
+  everything it depends on is on the main branch;
+- its team and project map to the repository it changes; a `repo:<name>` label alone does not prove that;
+- it has no sub-issues, or open ones: dsh closes a parent whose sub-issues are all finished, without work;
+- it edits no CI workflow files the workers' GitHub App may not push: those go into an issue for a person.
 
 1. Before delegating, add the task's decisions and the state of main (new module locations, fixtures to
    reuse, open PRs touching the same files) as `###` sub-headings under `## Constraints`. A new `##`
@@ -66,38 +76,40 @@ Delegate an issue only when it is in Todo, its description is a valid agent-form
    app.
 4. From then on do not change the issue's status, description or labels. Everything later (answers, new
    facts about main, review findings) goes into its session thread.
+5. One minute later, read the issue's state and check in the control-plane log that a worker started.
 
 ## 3. Supervision tick
 
 Set a recurring check, about every 10 minutes (prompt and commands: `docs/tick.md`). It lives only in the
-session: a new session sets it up again.
+session: a new session sets it up again. Keep to the Linear budget given there.
 
-Each tick reads, for every delegated issue that is not Done:
+Each tick reads, for every delegated issue in your scope that is not Done:
 
-- the branch and PR: last commit time, mergeable state, CI on the head.
-- the worker's liveness from the dsh control plane, read-only (`docs/tick.md`). A working session shows
-  no thread activity and no commit until it hands back: silence during a review round is normal.
-- its session thread, when the PR changed, a hand-back is due or the control plane is silent. A hand-back
-  and a question arrive as thread replies; the PR alone does not show them.
+- the branch and PR: last commit time, mergeable state, CI on the head;
+- the last activity of its session, until it has handed back. A question shows nowhere else: the session
+  can read `complete` while the issue stays in Todo. Answer it in the thread from the plan and the issue;
+  if the answer is the owner's, ask the owner;
+- the worker's liveness from the control plane, read-only;
 - for merges since the last tick, the rollout (step 6).
 
-The Linear credential may be shared and is rate-limited per hour: about one Linear read per open issue
-per tick, and never re-read a full description.
+A silent worker is stuck only when, for 30 minutes, the control plane shows no activity for its ticket
+**and** there is no new commit or thread reply **and** its pod uses almost no CPU (builds and tests log
+nothing). If you cannot read these, ask the owner first. Re-delegate only after a reminder in the thread
+was followed by continued silence: say so in the thread, clear the delegate, set it again.
 
-A worker is stuck only when the control plane shows no activity for its ticket for 30 minutes **and**
-there is no new commit or thread reply, or when it asks a question or reports a blocker. Without access
-to the control plane, ask the owner before treating silence as a stall. Answer in its thread from the
-plan and the issue; if the answer is the owner's, ask the owner. Re-delegate only after a reminder in the
-thread was followed by continued silence in the log: say so in the thread, clear the delegate, set it
-again.
+A tick is finished only when no worker slot is free, or no unblocked issue in your scope without file
+overlap is left undelegated.
 
 ## 4. Review
 
 Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.md`.
 
-- One reviewer subagent per PR, in its own worktree, given the issue and the PR, not your opinion.
+- Start only after the hand-back; until then the worker still pushes. An open PR is not a hand-back.
+- One reviewer subagent per PR, in its own worktree, given the issue and the PR, not your opinion. Keep the
+  worktree until the PR is merged, so the same reviewer can check the next round.
 - It runs the issue's Verify block and reports pass, fail and skip counts with every skip reason. A
-  skipped test is not evidence: give it a runner that has what CI has (`docs/review-runner.md`).
+  skipped test is not evidence: give it a runner that has what CI has (`docs/review-runner.md`). At most
+  two heavy test runs at once: an overloaded machine makes tests flaky.
 - It attacks the part where a mistake costs most with throwaway probes: the safety rule, the state
   machine, the migration, the boundary case.
 - A change that ships a migration, a scheduled job or new error handling gets a second reviewer for
@@ -122,7 +134,8 @@ Only inside the recorded merge authority; an owner gate is asked for, never assu
    the **approved head**: write its full sha down.
 3. When every CI check on the approved head passed, squash-merge pinned to it (`--match-head-commit
    <approved head>`) with your own subject and body: Conventional Commits, `Fixes ABC-123` in the body.
-   The worker's PR body does not go to the main branch.
+   The worker's PR body does not go to the main branch. Name related issues without a magic word ("see
+   ABC-124"): `refs ABC-124` moves an open issue to In Review.
 4. dsh closes its issue when the PR merges; check that it did. Then delegate what the merge unblocks.
 
 ## 6. Verify after merge
