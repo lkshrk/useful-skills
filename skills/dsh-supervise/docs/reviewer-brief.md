@@ -3,8 +3,10 @@
 The brief is all the reviewer knows. It gets the issue and the code, the risk you want attacked, and the
 rules of the repository. It does not get your opinion of the change.
 
-Launch one reviewer per PR in its own worktree. For a second round, send a delta brief (below) to a fresh
-reviewer.
+Launch one reviewer per PR in its own worktree, after the worker has handed back. Keep that worktree until
+the PR is merged: a reviewer whose worktree is gone cannot be resumed. If the harness removes worktrees by
+itself, create it with `git worktree add`. For a later round, send the delta brief (below) to the same
+reviewer; a fresh one, when it cannot be resumed, gets the same brief.
 
 ## First round
 
@@ -12,7 +14,8 @@ reviewer.
 You are the independent reviewer of pull request #<n> in <repository> (you are in your own git worktree).
 An automated worker wrote it for Linear issue <ID>, "<title>". Decide, with evidence, whether it may be
 merged. Do not push, do not commit to the PR branch, do not comment on GitHub or Linear, do not merge, do
-not touch any cluster. Local edits only to probe, then discard them.
+not touch any cluster. Local edits only to probe, then discard them. Put temporary files in one directory
+of your own from `mktemp -d` and delete only that directory: /tmp is shared, so never delete by pattern.
 
 Background: <three to five sentences: what the system does around this change, and what a mistake here
 would cost in production>.
