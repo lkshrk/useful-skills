@@ -28,7 +28,8 @@ Steps:
    diff and the PR description, including every measurement the issue asked it to state.
 3. Run the issue's Verify block and report real results: pass, fail and skip counts, and the reason for
    every skip. A skipped test is not evidence. Use <runner command> for anything that needs <database,
-   tools>. Report the state of CI on the head and whether GitHub reports the PR mergeable.
+   tools>, full suites under the shared lock (`docs/review-runner.md`). Report the state of CI
+   on the head and whether GitHub reports the PR mergeable.
 4. Attack <the risky part> yourself, beyond the PR's own tests: <the cases, one per line, each with the
    behaviour that must hold>. Write and run throwaway tests for cases the PR does not cover, then delete
    them.

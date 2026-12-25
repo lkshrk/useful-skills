@@ -39,17 +39,20 @@ image="review-ci:local"
 docker image inspect "$image" >/dev/null 2>&1 \
   || docker build -q -t "$image" "$CI_IMAGE_DIR" >/dev/null
 
+suite_limits=(--cpus 3 --memory 6g --memory-swap 6g)
+postgres_limits=(--cpus 1 --memory 2g --memory-swap 2g)
 run="review-$$"
-trap 'docker rm -f "$run-postgres" >/dev/null 2>&1; docker network rm "$run" >/dev/null 2>&1' EXIT
+trap 'docker inspect -f "{{.Name}} OOMKilled={{.State.OOMKilled}}" "$run-suite" "$run-postgres" || true
+  docker rm -f "$run-suite" "$run-postgres" >/dev/null 2>&1; docker network rm "$run" >/dev/null 2>&1' EXIT
 docker network create "$run" >/dev/null
-docker run -d --rm --name "$run-postgres" --network "$run" --network-alias postgres \
+docker run -d --name "$run-postgres" "${postgres_limits[@]}" --network "$run" --network-alias postgres \
   -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=app \
   --tmpfs /var/lib/postgresql postgres:18-alpine >/dev/null
 for _ in $(seq 1 60); do docker exec "$run-postgres" pg_isready -U app -q && break; sleep 1; done
 
 key="$(sha256sum "$checkout/$PROJECT_DIR/uv.lock" | cut -c1-12)"
 volume="review-venv-$key"
-common=(--user "$(id -u):$(id -g)" -e HOME=/tmp/home -e UV_PROJECT_ENVIRONMENT=/venv/env
+common=("${suite_limits[@]}" --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e UV_PROJECT_ENVIRONMENT=/venv/env
   -e UV_CACHE_DIR=/venv/cache -e UV_LINK_MODE=copy -v "$checkout:/work"
   -v "$(command -v uv):/usr/local/bin/uv:ro" --mount "type=volume,src=$volume,dst=/venv" -w "/work/$PROJECT_DIR")
 (
@@ -61,10 +64,18 @@ common=(--user "$(id -u):$(id -g)" -e HOME=/tmp/home -e UV_PROJECT_ENVIRONMENT=/
   docker run --rm "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; uv sync --frozen >/dev/null'
 ) 9>"/tmp/review-$key.lock"
 
-docker run --rm --network "$run" \
+docker run --name "$run-suite" --network "$run" \
   -e DATABASE_URL=postgresql+psycopg://app:app@postgres:5432/app -e UV_NO_SYNC=1 -e UV_FROZEN=1 \
   "${common[@]}" "$image" bash -ec 'mkdir -p "$HOME"; exec "$@"' review "$@"
 ```
+
+## One full suite at a time
+
+On a workstation, run every full suite under one shared lock: `flock /tmp/full-suite.lock review-test.sh
+<checkout>`. Small targeted tests need no lock.
+
+A run that ran out of memory is no evidence, even when it passes: report it and run it again. It shows as
+exit code 137 or `OOMKilled=true`, which `docker inspect` knows only for a container started without `--rm`.
 
 ## Check it before trusting it
 

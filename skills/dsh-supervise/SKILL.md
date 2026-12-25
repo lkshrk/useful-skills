@@ -113,8 +113,8 @@ Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.m
 - One reviewer subagent per PR, in its own worktree, given the issue and the PR, not your opinion. Keep the
   worktree until the PR is merged, so the same reviewer can check the next round.
 - It runs the issue's Verify block and reports pass, fail and skip counts with every skip reason. A
-  skipped test is not evidence: give it a runner that has what CI has (`docs/review-runner.md`). At most
-  two heavy test runs at once: an overloaded machine makes tests flaky.
+  skipped test is not evidence: give it a runner that has what CI has (`docs/review-runner.md`). One
+  full suite at a time: an overloaded machine makes tests flaky.
 - It attacks the part where a mistake costs most with throwaway probes: the safety rule, the state
   machine, the migration, the boundary case.
 - A change that ships a migration, a scheduled job or new error handling gets a second reviewer for
