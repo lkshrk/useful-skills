@@ -9,13 +9,15 @@ Fill the placeholders and use this as the prompt:
 ```text
 Supervision tick for <goal> (plan: <path to the plan>). Do not stop the work; check and act. Scope: <teams
 or projects>; never touch an issue outside it, even when it shows in the shared log. Worker limits:
-<total> in total, <n> per repository. The Linear credential may be shared and is rate-limited per hour:
+<total> in total, <n> per repository. Start every message you write in a worker's session with
+"Supervisor: "; no other post gets it. The Linear credential may be shared and is rate-limited per hour:
 per tick one list call for the states, then one small read per issue that is not handed back.
 0. Open questions first: search the control-plane log since the last tick for "asks a person a question" and
    read the last activities of those issues' sessions. Already answered there, or "The question was
    answered in ...": leave it. Settled by the plan or the issue: answer in the session thread and name the
    place that settles it. Anything else is an owner decision: do not answer it or recommend in the thread;
-   ask the owner in this session unless they already have the question.
+   ask the owner in this session unless they already have the question. Start the question watcher again if
+   it is not running.
 1. Workers: list the state of every issue the plan has delegated and not yet recorded as merged, Done ones
    included. Done without a merged pull request: dsh closed it without work, probably because all its
    sub-issues are finished; tell the owner and leave the status alone. For the others read the branch, the
@@ -54,6 +56,31 @@ per tick one list call for the states, then one small read per issue that is not
 8. Report to the owner in a few lines only what changed since the last tick; if nothing changed, one line.
 Never mutate the cluster or write production data in a tick without the owner's go for that step.
 ```
+
+## Hear of a question at once
+
+`scripts/watch_questions.ts` reads the control-plane log every 30 seconds through the MCP gateway, with the one
+read-only tool `flux-get_kubernetes_logs`, and prints a line for each new `asks a person a question`. Start it
+with Claude Code's Monitor tool, `timeout_ms` 1800000 (the longest it keeps), and this command:
+
+```sh
+MCP_GATEWAY_URL=<gateway MCP address> node <skill directory>/scripts/watch_questions.ts \
+  --ticket <prefix, such as ABC-> --state <scratch directory>/questions.json
+```
+
+- It runs with Node 24 or Bun, without further packages.
+- The address is the `url` of the gateway's MCP server in the client's configuration. The key is read from the
+  environment variable `LITELLM_API`; `--key-env` and `--url-env` name other variables. Never write the key into
+  the command. `--key-header`, `--namespace` and `--deployment` change the other defaults.
+- Repeat `--ticket` for several prefixes; without it you hear of every project in the shared log. A ticket that
+  did not start on Linear or GitHub has no name and is left out when you filter.
+- Monitor ends after 30 minutes: start it again with the same command at once. The `--state` file makes the new
+  run go on where the last one stopped, without repeats. Use one file per watcher.
+- On a line, handle that question as in step 0 of the tick. The line does not carry the question; read the
+  session.
+- `no log for 3 rounds` means that you hear of no question until `the log can be read again`. Tell the owner
+  when the gateway refused the key. `question watcher stopped` names what to correct before the next start.
+- The recurring check stays: a question asked just before the control plane restarts can be missing from the log.
 
 ## One command per tick
 

@@ -83,6 +83,10 @@ Delegate an issue only when all of this holds:
 
 ## 3. Supervision tick
 
+Hear of questions between the checks with `scripts/watch_questions.ts`, run by the harness's Monitor tool: it
+prints a line when a worker asks a person, which wakes the session (command: `docs/tick.md`, "Hear of a
+question at once"). The recurring check stays as the fallback.
+
 Set a recurring check, about every 10 minutes (prompt and commands: `docs/tick.md`). It lives only in the
 session: a new session sets it up again. Keep to the Linear budget given there.
 
@@ -97,6 +101,9 @@ that issue's session:
   unless they already have it, and leave the question open.
 - Any message in the session while a question is open reaches the worker as an answer. Send nothing else there
   until the question is settled.
+- Start every message you write in a worker's Linear session with `Supervisor: `: answers, findings, reminders
+  and requests. Your account may be the owner's, and the worker and the owner have to tell you apart. Only
+  there: pull requests, commits, comments and other posts stay without it.
 
 Then it reads, for every delegated issue whose merge is not yet recorded in the plan:
 
@@ -134,7 +141,7 @@ Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.m
 - Commands in new documentation are checked against the system they describe.
 - You decide, not the reviewer. When you overrule a "ready", say so and why.
 
-Send findings back as one message per round in the session thread: what holds, the numbered changes with
+Send findings back as one message per round in the session thread, starting with `Supervisor: `: what holds, the numbered changes with
 the reason for each, what must not change. At most three rounds, then ask the owner. (The workflow's five
 rounds are a worker's own limit; each of yours costs a worker run and a review.) Review a later round as
 a delta against the **reviewed commit**.
