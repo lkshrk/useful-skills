@@ -12,6 +12,8 @@
 
 ## Constraints (rules to keep, or none)
 
+<!-- Product rules: "- Owner decision (YYYY-MM-DD): rule" or "- Proposal: rule" -->
+
 ## Out of scope (what to leave alone, or none)
 
 ## Acceptance criteria (list items)

@@ -27,6 +27,10 @@ export type IssueErrorCode =
 
 export type IssueError = { code: IssueErrorCode; section?: string; message: string };
 
+export type IssueWarningCode = "mixed_workflow_files" | "undated_decision";
+
+export type IssueWarning = { code: IssueWarningCode; section: string; message: string };
+
 export type ParsedIssue = {
   sections: Record<IssueSectionKey, string>;
   designLinks: string[];
@@ -38,7 +42,10 @@ export type ParsedIssue = {
 
 export type IssueOptions = { allowNoDesign?: boolean };
 
-export type IssueResult = { ok: true; issue: ParsedIssue } | { ok: false; errors: IssueError[] };
+export type IssueResult = { warnings: IssueWarning[] } & (
+  | { ok: true; issue: ParsedIssue }
+  | { ok: false; errors: IssueError[] }
+);
 
 export const ISSUE_SECTIONS: readonly { key: IssueSectionKey; heading: string; none: boolean }[] = [
   { key: "goal", heading: "Goal", none: false },
@@ -59,6 +66,9 @@ const NO_COMMANDS = "no commands (use a fenced block or one inline-code command 
 const FENCE = /^\s{0,3}(```|~~~)/;
 const LIST_ITEM = /^\s{0,3}(?:[-*+]|\d+[.)])\s+(.*)$/;
 const NONE = /^none\.?$/i;
+const WORKFLOW_FILE = /^(?:\.\/)?\.github\/workflows\//;
+const OWNER_DECISION = /^\W*owner decision\b[^:]*:/i;
+const ISO_DATE = /\d{4}-\d{2}-\d{2}/;
 const LINK = /\]\((https?:\/\/[^)\s]+)\)|(?<!\()(https?:\/\/[^\s)>\]]+)/g;
 
 type RawSection = { heading: string; lines: string[] };
@@ -117,6 +127,23 @@ function commands(lines: readonly string[]): string[] {
     }
     const code = /^`([^`]+)`$/.exec(LIST_ITEM.exec(line)?.[1]?.trim() ?? "")?.[1]?.trim();
     if (code) out.push(code);
+  }
+  return out;
+}
+
+function issueWarnings(files: readonly string[], constraints: readonly string[]): IssueWarning[] {
+  const out: IssueWarning[] = [];
+  const workflows = files.filter((f) => WORKFLOW_FILE.test(f));
+  if (workflows.length > 0 && workflows.length < files.length) {
+    out.push({
+      code: "mixed_workflow_files",
+      section: "Files",
+      message: `## Files: ${workflows.join(", ")} needs its own issue if the worker may not push workflow files`,
+    });
+  }
+  for (const item of constraints) {
+    if (!OWNER_DECISION.test(item) || ISO_DATE.test(item)) continue;
+    out.push({ code: "undated_decision", section: "Constraints", message: `## Constraints: '${item}' has no date (YYYY-MM-DD)` });
   }
   return out;
 }
@@ -188,7 +215,8 @@ export function validateIssue(description: string, opts: IssueOptions = {}): Iss
     }
   }
 
-  return errors.length > 0 ? { ok: false, errors } : { ok: true, issue: { sections, ...parsed } };
+  const warnings = issueWarnings(parsed.files, listItems(found.get("constraints") ?? []));
+  return errors.length > 0 ? { ok: false, errors, warnings } : { ok: true, issue: { sections, ...parsed }, warnings };
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -198,6 +226,7 @@ async function main(argv: string[]): Promise<number> {
     return 2;
   }
   const result = validateIssue(await readFile(file, "utf8"), { allowNoDesign: !argv.includes("--require-design") });
+  for (const warning of result.warnings) process.stdout.write(`${file}: warning: ${warning.message}\n`);
   if (result.ok) {
     process.stdout.write(`${file}: valid issue\n`);
     return 0;

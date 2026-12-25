@@ -65,6 +65,10 @@ Two shapes, two audiences:
 `scripts/validate_issue.ts FILE` checks an agent-format description and prints every problem. An issue
 moves to Todo only when it passes.
 
+A product rule in `## Constraints` says who decided it: `Owner decision (YYYY-MM-DD): …` or `Proposal: …`.
+Only the owner turns a proposal into a decision. A proposal may be built, but code, documentation and
+comments never present it as decided; treat a rule without a marker or a known source as a proposal.
+
 Questions during refinement are comments that mention the human; answers are folded back into the
 description.
 
@@ -74,7 +78,7 @@ description.
   workflow.
 - `hard` (dsh): the dsh worker plans the issue on its strongest model. Set it before delegating.
 - `Repo` group (`repo:<name>`): which repository an issue changes, required when its project maps to
-  several repositories.
+  several repositories. It must name a repository the issue's team or project maps to.
 - `ai-merge` (project label group): the project's merge mode, `manual`, `auto` or `feature-branch`.
 - `epic` (dsh): marks an epic; see Splitting And Parents for when to set it.
 - No other workflow labels.
@@ -121,6 +125,8 @@ One comment per milestone, each ending with a hidden marker so a rerun does not 
 - `epic` label: put it on an epic once its sub-issues exist. On an issue without sub-issues it tells dsh
   to do the split itself when the issue is delegated, so add it there only on purpose. An umbrella never
   carries it.
+- dsh treats every issue with sub-issues as an epic, so work described in the parent itself is not
+  implemented. A parent with its own `## Verify` is a mistake: move that work into a sub-issue.
 
 ## Repository Boundaries
 
