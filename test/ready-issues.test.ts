@@ -157,8 +157,8 @@ describe("readyIssues", () => {
       9,
     );
     expect(report.running).toEqual([
-      { id: "ABC-2", filesUnknown: false },
-      { id: "ABC-3", filesUnknown: true },
+      { id: "ABC-2", unclearFiles: [] },
+      { id: "ABC-3", unclearFiles: ["missing section ## Files"] },
     ]);
     expect(report.suggested).toEqual([]);
   });
@@ -181,7 +181,7 @@ describe("readyIssues", () => {
     const { description: _x, ...state } = issue("ABC-1", ["a"], { status: "In Progress", statusType: "started" });
     const report = readyIssues([state], [issue("ABC-1", ["a"])], 9);
     expect(report.ready).toEqual([]);
-    expect(report.running).toEqual([{ id: "ABC-1", filesUnknown: false }]);
+    expect(report.running).toEqual([{ id: "ABC-1", unclearFiles: [] }]);
   });
 
   test("a parent is never ready", () => {
@@ -230,11 +230,11 @@ describe("readyIssues", () => {
       9,
     );
     expect(report.ready.map((r) => r.unclearFiles)).toEqual([["`src/a.ts`, `src/b.ts`"], []]);
-    expect(report.running).toEqual([{ id: "ABC-3", filesUnknown: true }]);
+    expect(report.running).toEqual([{ id: "ABC-3", unclearFiles: ["`lib/a.ts`, `lib/b.ts`"] }]);
     expect(report.suggested).toEqual(["ABC-2"]);
     const text = formatReport(report, 9);
     expect(text).toContain("ABC-1 [Medium] Title of ABC-1; files unknown, not suggested: `src/a.ts`, `src/b.ts`");
-    expect(text).toContain("ABC-3: warning: files unknown");
+    expect(text).toContain("ABC-3: warning: files unknown, check its overlaps by hand: `lib/a.ts`, `lib/b.ts`");
   });
 
   test("names a left-out issue of higher priority and the blockers counted as closed", () => {
@@ -265,6 +265,8 @@ describe("readyIssues", () => {
     const { priority: _p, ...noPriority } = issue("ABC-1", ["a"]);
     expect(() => readyIssues([noSubIssues], [], 1)).toThrow("ABC-1: the export has no subIssues");
     expect(() => readyIssues([noPriority], [], 1)).toThrow("ABC-1: the export has no priority");
+    const oddPriority = issue("ABC-1", ["a"], { priority: "Someday" });
+    expect(() => readyIssues([oddPriority], [], 1)).toThrow("ABC-1: unknown priority 'Someday'");
     const untyped = { relations: [{ issue: { identifier: "ABC-2" } }] };
     expect(() => readyIssues([issue("ABC-1", ["a"], untyped)], [], 1)).toThrow("ABC-1: a relation has no relationType");
     const windowed = { page: { hasMore: true }, items: [] };
@@ -320,7 +322,7 @@ Suggestion for 2 free slots:
       const last = save("last.json", page(1, false));
       fails("first.json: the list goes on after this page", first);
       fails("last.json: the list starts before this page", last);
-      fails("broken.json: not valid JSON", save("broken.json", "{"));
+      fails("/broken.json: not valid JSON", save("broken.json", "{"));
       fails("shape.json: expected a list of issues", save("shape.json", "{}"));
       expect(run("--slots", "1", "--states", first, "--states", last).status).toBe(0);
     } finally {

@@ -42,9 +42,10 @@ per tick one list call for the states, then one small read per issue that is not
    `scripts/ready_issues.ts` ("Choose the next issues" in docs/tick.md) lists candidates; you decide.
    Follow step 2 of the dsh-supervise skill: valid agent format, decisions and state of main under
    Constraints, its hand-back text at the end, no change to the issue after delegation. Check that team
-   and project map to the repository it changes, that its sub-issues are not all finished and that it
-   edits no CI workflow files the workers may not push. One minute after: read its state and look for the
-   worker's start. The tick is finished only when no such issue is left or no slot is free.
+   and project map to the repository it changes, that it has no sub-issues (delegate the leaf issues, never
+   the parent) and that it edits no CI workflow files the workers may not push. One minute after: read its
+   state and look for the worker's start. The tick is finished only when no such issue is left or no slot
+   is free.
 7. Add any problem with the worker system to <notes file>.
 8. Report to the owner in a few lines only what changed since the last tick; if nothing changed, one line.
 Never mutate the cluster or write production data in a tick without the owner's go for that step.

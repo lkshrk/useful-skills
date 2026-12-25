@@ -23,7 +23,7 @@ export type Overlap = { a: string; b: string; files: [string, string][] };
 export type Report = {
   ready: { id: string; title: string; priority: string; dropped: string[]; unclearFiles: string[] }[];
   notReady: { id: string; reasons: string[] }[];
-  running: { id: string; filesUnknown: boolean }[];
+  running: { id: string; unclearFiles: string[] }[];
   overlaps: Overlap[];
   suggested: string[];
   leftOut: { id: string; above: string[] }[];
@@ -144,8 +144,8 @@ export function readyIssues(
     files.set(id, result.ok ? result.issue.files : result.files);
 
     if (type === "started" || issue.delegate !== null) {
-      const unreadable = !result.ok && result.errors.some((e) => e.section === "Files");
-      report.running.push({ id, filesUnknown: unreadable || result.unclearFiles.length > 0 });
+      const problems = result.ok ? [] : result.errors.filter((e) => e.section === "Files").map((e) => e.message);
+      report.running.push({ id, unclearFiles: [...result.unclearFiles, ...problems] });
       continue;
     }
 
@@ -240,7 +240,11 @@ export function formatReport(report: Report, slots: number): string {
     ...list("Not ready:", report.notReady.map((n) => `${n.id}: ${n.reasons.join("; ")}`)),
     ...list(
       "In progress or delegated:",
-      report.running.map((r) => (r.filesUnknown ? `${r.id}: warning: files unknown, check its overlaps by hand` : r.id)),
+      report.running.map((r) => 
+        r.unclearFiles.length > 0
+          ? `${r.id}: warning: files unknown, check its overlaps by hand: ${r.unclearFiles.join(" | ")}`
+          : r.id,
+      ),
     ),
     ...list(
       "Overlapping files:",

@@ -128,12 +128,11 @@ function fileEntry(item: string): string {
 }
 
 function namesOnePath(item: string): boolean {
-  const span = /^`([^`]+)`([^`]*)$/.exec(item);
-  if (!span && item.includes("`")) return false;
+  const span = /^`([^`]+)`/.exec(item);
   const path = span?.[1]?.trim() ?? fileEntry(item);
-  const rest = span?.[2] ?? item.slice(path.length);
-  if (path === "" || /[\s<>"|]|\]\(|[,;:]$|^\*\*[^*/]/.test(path) || /,/.test(path.replace(/\{[^{}]*\}/g, ""))) return false;
-  if (/\S\/\S|[\w-]{2,}\.[A-Za-z]\w*/.test(rest)) return false;
+  const rest = item.slice(span?.[0].length ?? path.length).replace(/<[^>]*>|https?:\/\/\S+/g, "");
+  if (path === "" || /[\s<>"|`]|\]\(|[,;:]$|^\*\*[^*/]/.test(path) || /,/.test(path.replace(/\{[^{}]*\}/g, ""))) return false;
+  if (rest.includes("`") || /\/[^\s/]*\.[A-Za-z]\w*/.test(rest)) return false;
   return span !== null || /[./*]/.test(path) || rest.trim() === "" || /^\s+[(–—-]/.test(rest);
 }
 
