@@ -28,6 +28,25 @@ the code, and the desired outcome or expected behaviour becomes testable accepta
 plain-language report (it has a `<!-- linear-ai:intake-nontech -->` comment) needs this translation with
 extra care, since its words are the reporter's, not technical terms.
 
+Then check the issue against the code on a freshly fetched main branch; the validator sees structure, not
+truth:
+
+- **Lists** (codes, files, routes, cases): compare each one with the code in both directions, correct it,
+  and add `Lists checked against <commit>` to `## Constraints`. This includes lists you write yourself.
+- **"Tests stay unchanged"**: read how those tests observe the code. If the change breaks that, name the
+  tests that have to change.
+- **Deleted code**: name the kept code that only the deleted tests cover, and add its replacement tests to
+  `## Tests expected`. Run any search in `## Verify` on main first and record its current result. It must find
+  something, and every hit must be something the issue removes; narrow a search that also matches kept
+  code, since it can never come back empty.
+- **Database changes**: state in `## Constraints` what old code does on the new schema and what new code
+  does on the old one.
+- **Sub-issues**: if the issue has sub-issues and its own `## Verify`, warn the human
+  (`docs/workflow.md` → Splitting And Parents). It stays out of Todo until its remaining work has moved to
+  a sub-issue.
+- **Repository label**: compare it with the repository the team or project maps to. On a mismatch,
+  or if the mapping is not known, ask.
+
 ## 3. Questions
 
 Decide whether material ambiguity remains: any branch where product behaviour, UX, scope or data
@@ -37,7 +56,11 @@ existing pattern) you decide yourself.
 
 If ambiguity remains, ask exactly one concrete question at a time, each with your recommended answer and
 the evidence for it. After each answer, restate the decision, update your draft, and continue with the
-next open branch. Use `grill-me` or `grill-with-docs` if installed; the rule is the same without them.
+next open branch. Record a product rule the owner decided as `Owner decision (YYYY-MM-DD): …` in
+`## Constraints`, and any other product rule, including your own recommendation, as `Proposal: …`.
+`Proposal` does not replace asking: a material question still needs an answer or an accepted unknown before
+the issue moves to Todo.
+Use `grill-me` or `grill-with-docs` if installed; the rule is the same without them.
 An unknown the human explicitly accepts goes into `## Constraints` as `Accepted unknown: …`.
 
 When running as a batch subagent without a human channel, relay each question to the orchestrator and
@@ -52,18 +75,22 @@ Fill every section of `templates/issue.md` in the issue description, keeping any
 
 - `## Files`: repository-relative paths or globs only; this is the expected touch set.
 - `## Acceptance criteria` and `## Tests expected`: one checkable list item each.
+- A criterion that a person signs or judges says what that person must be able to see, and where.
 - `## Verify`: the exact commands, in a fenced block.
 - `## Design excerpt`: a link to the design document and section, or `none` for a small fix.
 - `none` is allowed in Interfaces in/out, Constraints and Out of scope.
 - Screenshots or logs that clarify the issue: attach or embed them as in `docs/attachments.md`.
 
 An issue too large for one worktree session is split into child issues, each with its own valid
-description; the parent keeps the shared context.
+description; the parent keeps the shared context. Edits to `.github/workflows/` get their own issue unless
+the worker is known to have permission to push them. Link the two with `blocked by`: the code issue waits if
+the code does not work without the workflow change, otherwise the workflow issue waits.
 
 ## 5. Validate And Hand Off
 
 Save the description to a file and run `scripts/validate_issue.ts <file>` (`--require-design` when the
-project uses design documents). Fix every reported problem. Then move the issue to Todo and post one
+project uses design documents). Fix every reported problem; resolve each warning or tell the human why it
+stays. Then move the issue to Todo and post one
 `<!-- linear-ai:refined -->` comment summarising what was clarified.
 
 If Linear write tools are unavailable, print the exact description, status change and comment for the

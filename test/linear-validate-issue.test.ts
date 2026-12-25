@@ -157,6 +157,70 @@ describe('validateIssue', () => {
   test('treats a comment-only section as empty, not none', () => {
     expect(messages(body({ Constraints: '<!-- none -->' }))).toEqual(['## Constraints: empty'])
   })
+
+  test('warns when workflow files share an issue with other files', () => {
+    const mixed = validateIssue(body({ Files: '- src/retry.ts\n- `.github/workflows/ci.yml` (new job)' }))
+    expect(mixed.ok).toBe(true)
+    expect(mixed.warnings.map((w) => [w.code, w.section])).toEqual([['mixed_workflow_files', 'Files']])
+    expect(mixed.warnings[0]?.message).toContain('.github/workflows/ci.yml')
+
+    expect(validateIssue(body({ Files: '- .github/workflows/ci.yml\n- .github/workflows/*.yaml' })).warnings).toEqual([])
+    expect(validateIssue(body({ Files: '- src/retry.ts\n- .github/dependabot.yml' })).warnings).toEqual([])
+  })
+
+  test('warns when an owner decision has no date', () => {
+    const undated = validateIssue(body({ Constraints: '- Owner decision: keep the old route\n- **Owner decision:** no retries' }))
+    expect(undated.ok).toBe(true)
+    expect(undated.warnings.map((w) => [w.code, w.section])).toEqual([
+      ['undated_decision', 'Constraints'],
+      ['undated_decision', 'Constraints'],
+    ])
+
+    const marked = [
+      '- Owner decision (2026-01-31): keep the old route',
+      '- **Owner decision (2026-01-31):** no retries',
+      '- Proposal: at most five attempts',
+      '- The owner decision on retries is in the design document',
+      '- Keep the public API',
+    ].join('\n')
+    expect(validateIssue(body({ Constraints: marked })).warnings).toEqual([])
+  })
+
+  test('does not ask for a date on open questions about an owner decision', () => {
+    for (const item of [
+      'Owner decision needed: x',
+      'Owner decision pending: ask',
+      'Owner decision on retries is in the doc: see link',
+    ]) {
+      expect(validateIssue(body({ Constraints: `- ${item}` })).warnings).toEqual([])
+    }
+  })
+
+  test('looks for the date in the whole list item, not in its neighbours', () => {
+    const warnings = (constraints: string) =>
+      validateIssue(body({ Constraints: constraints })).warnings.map((w) => w.code)
+    expect(warnings('- Owner decision: keep the old route\n  (2026-01-31, comment)')).toEqual([])
+    expect(warnings('- Owner decision: keep the old route\n\n  Decided 2026-01-31.')).toEqual([])
+    expect(warnings('- Owner decision: keep the old route\n  - decided 2026-01-31')).toEqual([])
+    expect(warnings('- Owner decision: keep the old route\n- Deadline 2026-01-31')).toEqual(['undated_decision'])
+    expect(warnings('- Owner decision: keep the old route\n\nChecked on 2026-01-31.')).toEqual(['undated_decision'])
+    expect(warnings('- Rules:\n  - Owner decision: keep the old route\n- Deadline 2026-01-31')).toEqual([
+      'undated_decision',
+    ])
+    expect(warnings('```\n- Owner decision: example\n```')).toEqual([])
+  })
+
+  test('reports warnings next to errors', () => {
+    const r = validateIssue(body({ Goal: null, Constraints: '- Owner decision: keep the old route' }))
+    expect(r.ok).toBe(false)
+    expect(r.warnings.map((w) => w.code)).toEqual(['undated_decision'])
+  })
+
+  test('existing valid issues have no warnings', () => {
+    for (const name of ['feature.md', 'bugfix-no-design.md']) {
+      expect(validateIssue(fixture(name), { allowNoDesign: true }).warnings).toEqual([])
+    }
+  })
 })
 
 describe('validate_issue CLI and template', () => {
@@ -172,6 +236,15 @@ describe('validate_issue CLI and template', () => {
     const r = run(join(import.meta.dir, 'fixtures', 'issues', 'malformed.md'))
     expect(r.exitCode).toBe(1)
     expect(r.stdout.toString()).toContain('duplicate section ## Files')
+  })
+
+  test('a valid issue with warnings prints them and exits 0', () => {
+    const r = run(join(import.meta.dir, 'fixtures', 'issues', 'warnings.md'))
+    expect(r.exitCode).toBe(0)
+    const out = r.stdout.toString()
+    expect(out).toContain('warning: ## Files: ')
+    expect(out).toContain('warning: ## Constraints: ')
+    expect(out).toContain('valid issue')
   })
 
   test('the unfilled template has every section and fails only on empty content', () => {
