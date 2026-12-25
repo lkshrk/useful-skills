@@ -1,0 +1,19 @@
+{
+  "page": {
+    "offset": 0,
+    "count": 2,
+    "hasMore": false
+  },
+  "issues": [
+    {
+      "identifier": "ABC-10",
+      "status": "Done",
+      "statusType": "completed"
+    },
+    {
+      "identifier": "ABC-14",
+      "status": "In Progress",
+      "statusType": "started"
+    }
+  ]
+}

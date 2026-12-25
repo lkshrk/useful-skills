@@ -55,6 +55,8 @@ Write the plan before delegating (with `writing-plans` if installed). One task p
   run in the same wave.
 - Mark the owner gates, and what each task unblocks.
 - For every task, write down what the issue leaves open: names, signatures, values, test cases.
+- `scripts/ready_issues.ts` lists the ready issues, their open blockers and the pairs that share files, and
+  suggests a set for the free worker slots (export and command: `docs/tick.md`). You decide.
 
 ## 2. Delegate
 

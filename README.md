@@ -31,7 +31,7 @@ A collection of useful agent skills, packaged as a Codex / Claude Code plugin.
 - `skills/` — one directory per skill, each with a `SKILL.md`.
 - `.codex-plugin/plugin.json` — Codex plugin manifest (`skills: "./skills/"`).
 - `.claude-plugin/plugin.json` — Claude Code plugin manifest (explicit skill list).
-- `scripts/` — release, packaging, Linear issue validators and WoW season-refresh tooling.
+- `scripts/` — release, packaging, Linear issue validators, the ready-issue list and WoW season-refresh tooling.
 - `docs/`, `templates/`, `examples/` — sources that `make skills-sync` copies into the skills that reference them.
 - `test/` — test suite (`bun test`).
 

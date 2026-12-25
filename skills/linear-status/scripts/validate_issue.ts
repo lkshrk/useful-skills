@@ -44,7 +44,7 @@ export type IssueOptions = { allowNoDesign?: boolean };
 
 export type IssueResult = { warnings: IssueWarning[] } & (
   | { ok: true; issue: ParsedIssue }
-  | { ok: false; errors: IssueError[] }
+  | { ok: false; errors: IssueError[]; files: string[] }
 );
 
 export const ISSUE_SECTIONS: readonly { key: IssueSectionKey; heading: string; none: boolean }[] = [
@@ -241,7 +241,7 @@ export function validateIssue(description: string, opts: IssueOptions = {}): Iss
   }
 
   const warnings = issueWarnings(parsed.files, listItemBlocks(found.get("constraints") ?? []));
-  return errors.length > 0 ? { ok: false, errors, warnings } : { ok: true, issue: { sections, ...parsed }, warnings };
+  return errors.length > 0 ? { ok: false, errors, files: parsed.files, warnings } : { ok: true, issue: { sections, ...parsed }, warnings };
 }
 
 async function main(argv: string[]): Promise<number> {

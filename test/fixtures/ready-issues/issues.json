@@ -1,0 +1,70 @@
+{
+  "entities": [
+    {
+      "id": "id-11",
+      "type": "Issue",
+      "identifier": "ABC-11",
+      "title": "Retry failed uploads",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "relations": [
+        {
+          "relationType": "blockedBy",
+          "issue": {
+            "identifier": "ABC-10",
+            "status": "Todo",
+            "statusType": "unstarted"
+          }
+        }
+      ],
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `server/upload.go`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`",
+      "entityName": "Issue"
+    },
+    {
+      "id": "id-12",
+      "type": "Issue",
+      "identifier": "ABC-12",
+      "title": "Show upload progress",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "relations": [],
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `web/src/upload.ts`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`",
+      "entityName": "Issue"
+    },
+    {
+      "id": "id-13",
+      "type": "Issue",
+      "identifier": "ABC-13",
+      "title": "Cancel an upload",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "relations": [
+        {
+          "relationType": "blockedBy",
+          "issue": {
+            "identifier": "ABC-12",
+            "status": "Todo",
+            "statusType": "unstarted"
+          }
+        }
+      ],
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `web/src/cancel.ts`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`",
+      "entityName": "Issue"
+    },
+    {
+      "id": "id-14",
+      "type": "Issue",
+      "identifier": "ABC-14",
+      "title": "Rename the upload form",
+      "status": "Todo",
+      "statusType": "unstarted",
+      "delegate": null,
+      "relations": [],
+      "description": "## Goal\nChange it.\n\n## Why\nUsers asked.\n\n## Design excerpt\nnone\n\n## Interfaces in\nnone\n\n## Interfaces out\nnone\n\n## Files\n- `web/src/**`\n\n## Constraints\nnone\n\n## Out of scope\nnone\n\n## Acceptance criteria\n- it works\n\n## Tests expected\n- one test\n\n## Verify\n- `bun test`",
+      "entityName": "Issue"
+    }
+  ]
+}
