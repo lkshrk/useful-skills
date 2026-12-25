@@ -86,14 +86,25 @@ Delegate an issue only when all of this holds:
 Set a recurring check, about every 10 minutes (prompt and commands: `docs/tick.md`). It lives only in the
 session: a new session sets it up again. Keep to the Linear budget given there.
 
-Each tick reads, for every delegated issue whose merge is not yet recorded in the plan:
+Each tick starts with open questions, before anything else, because a worker may be waiting. Look for
+`asks a person a question` in the control-plane log since the last tick, then read the last activities of
+that issue's session:
+
+- The owner may have got the same question in another channel, such as Signal. The first answer counts: if the
+  session shows an answer, or `The question was answered in …`, do not answer again.
+- Answer yourself only what the plan or the issue already settles, and name the place that settles it.
+- A product decision is the owner's: do not answer it, not even with a recommendation. Ask the owner here
+  unless they already have it, and leave the question open.
+- Any message in the session while a question is open reaches the worker as an answer. Send nothing else there
+  until the question is settled.
+
+Then it reads, for every delegated issue whose merge is not yet recorded in the plan:
 
 - its state. Done without a merged PR means dsh closed it without work, probably because its sub-issues
   are all finished: tell the owner, do not change the status yourself;
 - the branch and PR: last commit time, mergeable state, CI on the head;
-- the last activity of its session, until it has handed back. A question shows nowhere else: the session
-  can read `complete` while the issue stays in Todo. Answer it in the thread from the plan and the issue;
-  if the answer is the owner's, ask the owner;
+- the last activity of its session, until it has handed back. The log search can miss a question, and the
+  session can read `complete` while the issue stays in Todo;
 - the worker's liveness from the control plane, read-only;
 - for merges since the last tick, the rollout (step 6).
 
