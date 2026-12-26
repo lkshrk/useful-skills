@@ -16,6 +16,7 @@ An automated worker wrote it for Linear issue <ID>, "<title>". Decide, with evid
 merged. Do not push, do not commit to the PR branch, do not comment on GitHub or Linear, do not merge, do
 not touch any cluster. Local edits only to probe, then discard them. Put temporary files in one directory
 of your own from `mktemp -d` and delete only that directory: /tmp is shared, so never delete by pattern.
+Wait for your background runs inside your turn; do not end it while one you need is running.
 
 Background: <three to five sentences: what the system does around this change, and what a mistake here
 would cost in production>.

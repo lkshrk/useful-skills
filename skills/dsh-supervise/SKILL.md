@@ -127,9 +127,12 @@ is left undelegated. Suggest ready issues outside the plan to the owner.
 
 Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.md`.
 
-- Start only after the hand-back; until then the worker still pushes. An open PR is not a hand-back.
+- Start on the control-plane log line `handed back: ready`; until then the worker still pushes. An open PR
+  is not a hand-back, nor is one that left draft.
 - One reviewer subagent per PR, in its own worktree, given the issue and the PR, not your opinion. Keep the
   worktree until the PR is merged, so the same reviewer can check the next round.
+- A reviewer waits for its background runs inside its turn. Ask one that has had no running process for 15
+  minutes.
 - It runs the issue's Verify block and reports pass, fail and skip counts with every skip reason. A
   skipped test is not evidence: give it a runner that has what CI has (`docs/review-runner.md`). One
   full suite at a time: an overloaded machine makes tests flaky.
@@ -161,6 +164,10 @@ Only inside the recorded merge authority; an owner gate is asked for, never assu
    ABC-124"): `refs ABC-124` moves an open issue to In Review.
 4. dsh closes its issue when the PR merges; check that it did and record the merge in the plan. Then
    delegate what the merge unblocks.
+
+A new dsh plugin version restarts the control plane when its image bump merges: workers resume, but a
+running test may start over. Hold that merge until a restart is fine, and merge several bumps together.
+Where bumps merge automatically, the release tag is the deployment: hold the tag instead.
 
 ## 6. Verify after merge
 
