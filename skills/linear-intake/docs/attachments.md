@@ -1,25 +1,25 @@
 # Attachments
 
-How an agent adds screenshots, recordings, logs and other files to a Linear issue. The Linear MCP tools
-never carry file bytes: the agent uploads them itself with `curl`.
+How an agent adds screenshots, recordings, logs and other files to a Linear issue. The agent
+uploads the bytes itself with `curl`; only tiny files may go through a Linear MCP tool.
 
 ## Attach Or Embed
 
 | Goal | Tools | Result |
 |---|---|---|
-| Evidence on the issue | `prepare_attachment_upload` then `create_attachment_from_upload` | file listed under the issue's Resources |
-| Image or file inside Markdown (description, comment, document) | `prepare_file_upload`, then the Markdown write | `assetUrl` or markdown in the body; not in Resources |
+| Evidence on the issue | `PrepareFileUpload` then `CreateAttachmentFromUpload` | file listed under the issue's Resources |
+| Image or file inside Markdown (description, comment, document) | `PrepareFileUpload`, then the Markdown write | `assetUrl` or markdown in the body; not in Resources |
 
-Written findings belong in the issue description or a Linear Document (`save_document`), not in a file.
+Written findings belong in the issue description or a Linear Document (`CreateDocument`), not in a file.
 
 ## Attach A File
 
 Do these steps for one file at a time.
 
-1. Call `prepare_attachment_upload(issue, filename, contentType, size)` with the exact byte size. It returns
-   `uploadRequest.url`, `uploadRequest.headers` and `assetUrl`. The result only lands in your context: write
+1. Call `PrepareFileUpload(filename, contentType, size)` with the exact byte size. It returns
+   `uploadRequest.url`, `uploadRequest.headers`, `expiresInSeconds`, `assetUrl` and `markdown`. The result only lands in your context: write
    it verbatim to `prepare.json` with your file-write tool.
-2. Upload the raw bytes within 60 seconds, building the headers from that file, never by hand
+2. Upload the raw bytes within `expiresInSeconds`, building the headers from that file, never by hand
    (`Content-Type` is one of them):
 
    ```sh
@@ -34,28 +34,30 @@ Do these steps for one file at a time.
    Needs `bash`, `jq` and `curl`; the explicit `bash` keeps it working from zsh, and it runs on bash 3.2.
 
    Any non-2xx status makes `curl` exit non-zero; stop and report it.
-3. Call `create_attachment_from_upload(issue, assetUrl, title?, subtitle?)`.
+3. Call `CreateAttachmentFromUpload(issue, assetUrl, title?, subtitle?)`; `issue` is `{"id": "<UUID>"}`, not
+   the identifier (`ABC-123`).
 
-To embed instead, use `prepare_file_upload(filename, contentType, size)` and the same upload, skip step 3,
-and put the returned markdown or `assetUrl` in the body of `save_comment`, `save_document` or the issue
-description.
+To embed instead, skip step 3 and put the returned `markdown` or `assetUrl` in the body of `PostComment`, the
+content of `CreateDocument` or `UpdateDocument`, or the issue description.
 
 ## Pitfalls
 
 - Send every header in `uploadRequest.headers` verbatim, with the same names, casing and values. A missing
   or changed header returns HTTP 403.
-- The signed URL expires after 60 seconds. Prepare, PUT and finalize one file before starting the next.
-- Never base64-encode the file or pass its bytes through model text.
-- Do not also add `assetUrl` to the issue's links in `save_issue`.
+- The signed URL expires after `expiresInSeconds`. Prepare, PUT and finalize one file before starting the next.
+- Never base64-encode the file or pass its bytes through model text, except as below.
+- Do not also add `assetUrl` to the issue's links in `UpdateIssue`.
 
 ## Tiny Files Without A Shell
 
-`create_attachment` is a deprecated base64 fallback for tiny files, for when no shell or HTTP is
-available. Produce the base64 and the sha256 with a command, never by writing them out yourself.
+`CreateFile(name, mimeType, encoding, content)` takes text as `utf-8` or raw bytes as `base64`, for when no
+upload over HTTP is possible; the whole request must stay under 1 MiB. Produce base64 with a command, never by
+writing it out yourself. It returns the asset URL: embed it, or attach it with step 3.
 
 ## Remove A Link
 
-`delete_attachment` removes a Resources link; take the attachment ID from `get_issue`. The tools cannot edit
+`DeleteAttachment` removes a Resources link; take the attachment ID from the issue's `attachments` field
+(`RetrieveEntities`). The tools cannot edit
 or permanently delete the stored file.
 
 ## Who Can

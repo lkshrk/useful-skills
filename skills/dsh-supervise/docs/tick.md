@@ -34,8 +34,9 @@ per tick one list call for the states, then one small read per issue that is not
    start as unconfirmed. A started worker may be stuck when for 30 minutes there is no log line for its ticket, no commit, no thread reply AND
    its pod uses almost no CPU, or you cannot tell: ask in the thread. Re-delegate only when silence
    continues after that (say so in the thread, clear the delegate, set it again).
-3. Pull requests from delegated issues: review any that was handed back and is not yet reviewed, with one
-   full test suite at a time; an open PR without a hand-back is not ready for review. Send findings
+3. Pull requests from delegated issues: review any that was handed back (log line "handed back: ready")
+   and is not yet reviewed, with one full test suite at a time; an open PR without a hand-back is not
+   ready for review. Ask a reviewer that has had no running process for 15 minutes. Send findings
    back through the thread. Merge a PR only if the plan records the owner's merge authority, the task is
    not marked as an owner gate, review passed, and CI is green on the approved head; otherwise report it
    as ready and ask. In the merge text, name related issues without a magic word ("see ABC-124"). Keep the
@@ -97,7 +98,7 @@ Read the cluster read-only: with a cluster MCP server's log, resource and metric
 deployment, time window and filter, or with `kubectl` where you have credentials:
 
 ```sh
-kubectl -n <dsh namespace> logs deploy/<control plane> --since=30m --timestamps | grep -E '<ticket hash>|built the tools|ready:|asks a person a question'
+kubectl -n <dsh namespace> logs deploy/<control plane> --since=30m --timestamps | grep -E '<ticket hash>|built the tools|ready:|asks a person a question|handed back:'
 kubectl -n <app namespace> get pods --no-headers
 kubectl -n <worker namespace> top pods
 ```
@@ -107,7 +108,7 @@ Prometheus answers the CPU question too:
 (without `container!=""` it counts about double).
 
 An empty `checks=` or a blank conclusion means CI is still running or never ran on that head. The PR list
-does not show a hand-back or a question: the session does, and the log names the issue that asks.
+does not show a hand-back or a question: the session does, and the log names the issue.
 
 ## Choose the next issues
 
