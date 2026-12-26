@@ -12,8 +12,8 @@ implementation; that is `linear-refine`.
 
 ## Routing And Labels
 
-1. Read the live teams, projects and labels from Linear (`list_teams`, `list_projects`,
-   `list_issue_labels`). Never use a hardcoded list.
+1. Read the live teams, projects and labels from Linear (`ListTeams`, `ListProjects`,
+   `ListIssueLabels` with the team's view; read every page). Never use a hardcoded list.
 2. Propose the target team, project, type label (`bug`, `feature` or the workspace's Type group) and any
    other fitting labels from that live data; ask whether to add more before saving.
 3. When the project spans several repositories, set the `repo:<name>` label for the one the issue changes;

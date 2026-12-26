@@ -28,7 +28,8 @@ Report contradictions (Todo with an invalid description, Done with an open PR, a
 
 ## Doctor Mode
 
-Check a workspace before first use, from live data (`list_teams`, `list_projects`, `list_issue_labels`):
+Check a workspace before first use, from live data (`ListTeams` with `issueStates` selected,
+`ListProjects`, and `ListIssueLabels` for the workspace and each team; read every page):
 
 - every team in scope has the statuses Backlog, Todo, In Progress, In Review, Blocked (type started), Done,
   Canceled; report missing ones and that Blocked has to be added in the team's workflow settings;
