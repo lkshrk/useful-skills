@@ -110,8 +110,20 @@ moved), trust the repository and report the stale note.
    `metadata.namespace` fails silently. Use a repository health-gate helper
    only if it gates exactly the PR you merged and merges nothing itself;
    otherwise gate by hand. Run long waits in the background.
-7. **Verify the app, not just Helm.** Read the app's logs right after the gate,
-   plus any post-bump checks the repository's notes list.
+7. **Verify the app the way its users reach it.** Ready pods and a green
+   uptime check don't prove the app works.
+   - **Every app:** read its logs, confirm its uptime checks are green, make one
+     quick real request (or confirm a finished job or reconcile on the new
+     version), and run any post-bump checks the repository's notes list.
+   - **Apps with a web UI, additionally:** before the merge and again after the
+     gate, load the UI in a headless browser on each hostname of its routes,
+     internal and external (auth, headers and TLS can differ). Sign in and
+     confirm that the app's own content renders. A 200, a login redirect or an
+     error page isn't a pass. Look for failed requests and console errors that
+     weren't there before the merge.
+
+   A check you can't run (no test login, no browser, no route) is recorded as
+   "not verified: <what and why>", never as passed. A regression goes to step 8.
 8. **On failure: RCA, not rollback.** Keep calm. Read logs, events, the
    HelmRelease status and history (or `helm history`), re-check the notes,
    search upstream issues for the exact symptom; try fixes forward (values,
@@ -120,19 +132,20 @@ moved), trust the repository and report the stale note.
    whatever the branch says seconds after a helm rollback), knowing rollbacks
    leave fields behind via 3-way merge.
 9. **Bookkeeping on every PR, success or failure:** comment the result —
-   findings summary, relevance verdict, changes applied, health-gate outcome.
+   findings summary, relevance verdict, changes applied, health-gate outcome,
+   and what step 7 verified and could not verify.
    A merged PR with no comment is an incomplete step.
 10. **Next.** Success (or failure recovered forward) → immediately the next PR
     on the list. Only stop early if the cluster is unstable.
 11. **Close the sweep.** Report to the report channel: merged bumps, changes
-    applied, failures with their RCA, then the skipped high-risk items as
-    discussion points. Update the knowledge base when there is one: new
+    applied, failures with their RCA, everything step 7 could not verify, then
+    the skipped high-risk items as discussion points. Update the knowledge base when there is one: new
     pitfalls, and per-dependency verdicts ("no relevant finding @ vX") so the
     next sweep starts from them.
 
 ## Monitoring model
 
-No active post-merge watches. Gate + app logs immediately after merge, then the
+No active post-merge watches. Gate + step 7 immediately after merge, then the
 cluster's existing alerting owns the dependency. A merged dependency "comes up
 again" as a new Renovate PR: at the next sweep, read the recorded verdict
 first, then do fresh research for the new version — an old `clean` verdict is
@@ -157,7 +170,7 @@ context, not a free pass.
       or closed-stale with a reason — counts add up.
 - [ ] Every merged bump passed the validate command, was merged pinned to its
       validated head, passed the revision+Ready gate on the touched objects and
-      had its app logs read.
+      went through step 7, with every check it couldn't run named in the report.
 - [ ] No upgrade was judged by its version-number diff; every verdict cites
       sources (notes, issues, rendered diff).
 - [ ] Failures have an RCA and their PRs carry the result.
