@@ -2001,7 +2001,7 @@
     "https://worldofwarcraft.blizzard.com/en-us/news": {
       "kind": "news",
       "spec_ids": [],
-      "sha256": "8cb215c32f788fe3e343fc5cd5c7dcf4c64404fe25154a8718b1669c543cbb75"
+      "sha256": "06b4e6fa8263df928bab81e1e25c416d21b6ef15720809124650cd9b1b57d159"
     },
     "https://nether.wowhead.com/tooltip/item/243985": {
       "kind": "tooltip",
