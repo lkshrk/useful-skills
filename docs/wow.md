@@ -13,7 +13,7 @@ Warcraft helper. Ask in plain language — no commands or coding needed.
 | `wow-achievement-plan` | A personal achievement or progression checklist: quests, reputation, professions and items, with realistic times and eligible characters. | "Plan my TBC Anniversary reputation grind." |
 | `wow-achievement-dashboard` | An overview of your plan: next actions, progress and routes, with static checklists for non-achievement goals. | "Make a dashboard for my achievement plan." |
 | `wow-duo-world-tour` | A shared achievement or progression route for you and a friend, showing who gets credit for what. | "Plan a 2-hour quest and profession tour for us." |
-| `wow-forever-writs` | WoW Forever only: the cheapest Craftsman's Writs of a tier, or the best Merchant's Favor reputation per gold, from your Auctionator scan. | "Check the writs." |
+| `wow-forever-writs` | WoW Forever only: the cheapest Craftsman's Writs of a tier, or the best Merchant's Favor reputation per gold, from your TSM or Auctionator prices. | "Check the writs." |
 
 ## Install
 
@@ -100,8 +100,12 @@ $wow-duo-world-tour Plan a 90-minute quest and profession route for our two TBC 
 
 ### Forever writs (`wow-forever-writs`)
 
-Needs the [Auctionator](https://www.curseforge.com/wow/addons/auctionator) addon: scan the
-Forever auction house, then `/reload` so the prices are saved.
+Needs one price source; with both, the more recent one is used:
+
+- [TradeSkillMaster](https://www.tradeskillmaster.com/) with its desktop app running, which
+  downloads the prices for you.
+- [Auctionator](https://www.curseforge.com/wow/addons/auctionator): run a full scan of the
+  Forever auction house, then `/reload` so the prices are saved.
 
 ```text
 $wow-forever-writs Check the writs.
@@ -120,7 +124,7 @@ $wow-forever-writs Which writs give the most Merchant's Favor reputation per gol
   support Retail and MoP Classic live data. Other contexts and progression goals
   use ordinary Markdown plans; addon/API compatibility is checked before import.
   The writ-price helper (`wow-forever-writs`) is WoW Forever only and reads the
-  account-wide `Auctionator.lua` saved file.
+  TSM desktop app's `AppData.lua` or the account-wide `Auctionator.lua` saved file.
 - **Output:** plans are saved as simple checklist files you can open anywhere.
   If you use [Obsidian](https://obsidian.md) (a notes app), they can go there instead.
 - **Waypoints:** routes come as commands for the [TomTom](https://www.curseforge.com/wow/addons/tomtom)

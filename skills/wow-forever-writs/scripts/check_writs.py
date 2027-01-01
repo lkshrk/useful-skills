@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standard-library checks against a generated Auctionator fixture in a temporary directory."""
+"""Standard-library checks against generated Auctionator and TSM fixtures in a temporary directory."""
 import datetime as dt
 import json
 from pathlib import Path
@@ -50,6 +50,33 @@ def fixture(directory, realms):
                       "AUCTIONATOR_CONFIG = {\n[\"x\"] = true,\n}\n").encode("latin-1"))
     return path
 
+
+def chunked(directory, realm, items):
+    pairs = list(items.items())
+    parts = "".join(f"{lua_bytes(cbor(dict(pairs[i:i + 2])))},\n" for i in range(0, len(pairs), 2))
+    path = Path(directory) / "Auctionator.lua"
+    path.write_bytes(f'AUCTIONATOR_PRICE_DATABASE = {{\n["__dbversion"] = 8,\n["{realm}"] = {{\n{parts}["serialized"] = true,\n}},\n}}\n'.encode("latin-1"))
+    return path
+
+def base32(n):
+    digits = ""
+    while True:
+        n, digit = divmod(n, 32)
+        digits = "0123456789ABCDEFGHIJKLMNOPQRSTUV"[digit] + digits
+        if not n:
+            return digits
+
+def tsm(directory, realms, age=0):
+    stamp = int((dt.datetime.now() - dt.timedelta(days=age)).timestamp())
+    lines = ['if (...) ~= "TradeSkillMaster_AppHelper" then return end',
+             f'select(2, ...).LoadData("AUCTIONDB_REGION_STAT","Forever-EU",[[return {{downloadTime={stamp},fields={{"itemString","regionMarketValue"}},data={{{{1,1}}}}}}]])']
+    for realm, items in realms.items():
+        data = ",".join(f"{{{iid},{base32(price)},1,{base32(price + 5)}}}" for iid, price in items)
+        lines.append(f'select(2, ...).LoadData("AUCTIONDB_NON_COMMODITY_DATA","{realm}",[[return {{downloadTime={stamp},'
+                     f'fields={{"itemString","minBuyout","numAuctions","marketValueRecent"}},data={{{data}}}}}]]) --<tag>')
+    path = Path(directory) / "AppData.lua"
+    path.write_text("\n".join(lines) + "\n")
+    return path
 
 def run(*args):
     return subprocess.run([sys.executable, "-I", str(SCRIPT), *args], check=True, capture_output=True, text=True).stdout
@@ -107,6 +134,28 @@ with tempfile.TemporaryDirectory() as tmp:
     (wow / "Auctionator.lua").write_bytes(path.read_bytes())
     assert "realm Big Realm" in run("--wow-dir", str(Path(tmp) / "wow"))
 
+    install = Path(tmp) / "wow"
+    helper = install / "_forever_" / "Interface" / "AddOns" / "TradeSkillMaster_AppHelper"
+    helper.mkdir(parents=True)
+    offers = [(a1["writ_id"], 40), (a1["item_id"], 2**31), (f'"i:{a2["writ_id"]}"', 900), (a2["item_id"], 0)]
+    tsm(helper, {"Normal-Alliance": offers, "Normal-Horde": [(1, 1)]})
+    auto = json.loads(run("--wow-dir", str(install), "--json"))
+    assert [r["source"]["name"] for r in auto] == ["TSM"] and auto[0]["realm"] == "Normal-Alliance", auto
+    assert [(r["writ_id"], r["total"]) for r in auto[0]["results"]] == [(a1["writ_id"], 40 + 2**31)], auto[0]["results"]
+    assert auto[0]["source"]["other_realms"] == ["Normal-Horde"]
+    assert {"writ": a2["writ"], "tier": "artisan", "missing": "item"} in auto[0]["unpriced"]
+    assert "TSM prices" in run("--file", str(helper / "AppData.lua"))
+    assert "Auctionator prices" in run("--wow-dir", str(install), "--source", "auctionator")
+    assert "Auctionator prices" in run("--wow-dir", str(install), "--realm", "Big Realm")
+    tsm(helper, {"Normal-Alliance": offers}, age=2)
+    (wow / "Auctionator.lua").write_bytes(fixture(tmp, {"Big Realm": items}).read_bytes())
+    assert "Auctionator prices" in run("--wow-dir", str(install))
+    assert "2 day(s) ago" in run("--wow-dir", str(install), "--source", "tsm")
+
+    whole = json.loads(run("--file", str(fixture(tmp, {"Big Realm": items})), "--tier", "all", "--json"))[0]
+    split = json.loads(run("--file", str(chunked(tmp, "Big Realm", items)), "--tier", "all", "--json"))[0]
+    assert split["results"] == whole["results"] and split["results"]
+
     bad = Path(tmp) / "bad.lua"
     bad.write_text("X = os.execute('true')\n")
     failed = subprocess.run([sys.executable, "-I", str(SCRIPT), "--file", str(bad)], capture_output=True, text=True)
@@ -114,6 +163,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
 table, latest = prices(cbor({"1": entry(5, age=2), "2": entry(7), "3": entry(9, age=1)}))
 assert table == {2: 7} and latest == TODAY
+
+plain = {b"1": {b"m": 5, b"h": {b"9": 5}}, b"suffixes": True}
+assert prices(plain) == ({1: 5}, 9)
 
 assert rank(rows, {}, "artisan", "price") == ([], [{"writ": r["writ"], "tier": "artisan", "missing": "writ and item"} for r in artisan])
 print("wow-forever-writs checks passed")

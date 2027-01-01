@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rank WoW Forever Craftsman's Writs by Auctionator prices; reads saved data only, no Lua execution or network."""
+"""Rank WoW Forever Craftsman's Writs by Auctionator or TSM prices; reads saved data only, no Lua execution or network."""
 import argparse
 import datetime as dt
 import glob
@@ -25,6 +25,9 @@ COMMON_WOW_DIRS = (
 
 NUMBER = r"(?:0[xX][0-9a-fA-F]+|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)"
 TOKEN = re.compile(r'''\s+|--[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|''' + NUMBER + r"|[A-Za-z_][A-Za-z_0-9]*|[{}\[\]=,;+-]", re.S)
+TSM_DATA = re.compile(r'LoadData\("AUCTIONDB_NON_COMMODITY_DATA","([^"]+)",\[\[return (.*?)\]\]\)', re.S)
+TSM_HEAD = re.compile(r"\{downloadTime=(\d+),fields=\{([^}]*)\},data=\{")
+TSM_ROW = re.compile(r"\{([^{}]*)\}")
 ESCAPES = {"n": 10, "r": 13, "t": 9, "a": 7, "b": 8, "f": 12, "v": 11, "\\": 92, '"': 34, "'": 39, "\n": 10}
 
 
@@ -187,9 +190,30 @@ def days(value):
     return []
 
 
+def realm_items(blob):
+    """A realm is one CBOR string, or since Auctionator 361 a table of CBOR chunks."""
+    if isinstance(blob, bytes):
+        return cbor_decode(blob)
+    if not blob.get(b"serialized"):
+        return as_text(blob)
+    items = {}
+    for key, chunk in blob.items():
+        if key == b"serialized":
+            continue
+        part = realm_items(chunk) if isinstance(chunk, (bytes, dict)) else None
+        if not isinstance(part, dict):
+            raise ValueError("Unexpected Auctionator price chunk")
+        items.update(part)
+    return items
+
+def as_text(value):
+    if isinstance(value, dict):
+        return {as_text(k): as_text(v) for k, v in value.items()}
+    return value.decode("utf-8", "replace") if isinstance(value, bytes) else value
+
 def prices(blob):
     """Prices of items seen on the realm's latest scan day; anything older is no longer listed."""
-    db = cbor_decode(blob)
+    db = realm_items(blob)
     if not isinstance(db, dict):
         raise ValueError("Unexpected Auctionator price data")
     entries = []
@@ -205,6 +229,68 @@ def prices(blob):
             out[iid] = price
     return out, latest
 
+
+def read_auctionator(text, realm=None):
+    saved = parse_lua(text).get("AUCTIONATOR_PRICE_DATABASE")
+    if not isinstance(saved, dict):
+        raise ValueError("no AUCTIONATOR_PRICE_DATABASE")
+    realms = {}
+    for name, blob in saved.items():
+        label = as_text(name)
+        if not isinstance(blob, (bytes, dict)) or label == "__dbversion" or realm not in (None, label):
+            continue
+        try:
+            table, latest = prices(blob)
+        except (ValueError, IndexError, struct.error) as error:
+            raise ValueError(f"realm {label}: {error}") from error
+        if latest is not None:
+            realms[label] = (table, SCAN_DAY_0 + dt.timedelta(days=latest))
+    return realms
+
+def read_tsm(text, realm=None):
+    """Current minimum buyouts from the TSM desktop app's AppData.lua; its values are base 32."""
+    realms = {}
+    for label, body in TSM_DATA.findall(text):
+        if realm not in (None, label):
+            continue
+        head = TSM_HEAD.match(body)
+        fields = re.findall(r'"([^"]+)"', head.group(2)) if head else []
+        if "itemString" not in fields or "minBuyout" not in fields:
+            raise ValueError(f"realm {label}: unexpected TSM price data")
+        item_at, price_at = fields.index("itemString"), fields.index("minBuyout")
+        table = {}
+        for row in TSM_ROW.findall(body, head.end()):
+            values = row.split(",")
+            if len(values) != len(fields):
+                raise ValueError(f"realm {label}: unexpected TSM price row")
+            match = re.match(r'"?(?:i:)?(\d+)', values[item_at])
+            price = int(values[price_at].strip('"'), 32)
+            if match and price > 0:
+                iid = int(match.group(1))
+                table[iid] = min(price, table.get(iid, price))
+        if table:
+            realms[label] = (table, dt.datetime.fromtimestamp(int(head.group(1))))
+    return realms
+
+def load_source(path, realm=None):
+    text = Path(path).read_bytes().decode("latin-1")
+    tsm = "LoadData(" in text and "AUCTIONATOR_PRICE_DATABASE" not in text
+    realms = (read_tsm if tsm else read_auctionator)(text, realm)
+    if not realms:
+        raise ValueError("no price data" + (f" for realm {realm}" if realm else ""))
+    label = max(realms, key=lambda r: (realms[r][1], len(realms[r][0])))
+    table, when = realms[label]
+    return {"path": path, "name": "TSM" if tsm else "Auctionator", "realm": label, "table": table, "when": when,
+            "others": sorted(set(realms) - {label})}
+
+def freshest(loaded):
+    """TSM when its data is at least as recent as the newest Auctionator scan day, else every Auctionator file."""
+    tsm = [s for s in loaded if s["name"] == "TSM"]
+    scans = [s for s in loaded if s["name"] == "Auctionator"]
+    if tsm and scans:
+        newest = max(s["when"] for s in scans)
+        return [s for s in tsm if s["when"] >= newest] or scans
+    return loaded
 
 def load_writs(path=DATA):
     rows = []
@@ -223,15 +309,17 @@ def load_writs(path=DATA):
     return rows
 
 
-def find_saved_variables(wow_dir=None):
+def find_files(source, wow_dir=None):
     env_dir = os.environ.get("WOW_DIR")
     roots = [wow_dir] if wow_dir else [env_dir] if env_dir else list(COMMON_WOW_DIRS)
+    locations = {"auctionator": ("WTF", "Account", "*", "SavedVariables", "Auctionator.lua"),
+                 "tsm": ("Interface", "AddOns", "TradeSkillMaster_AppHelper", "AppData.lua")}
     found = []
     for root in roots:
-        pattern = os.path.join(os.path.expanduser(root), "_forever_", "WTF", "Account", "*", "SavedVariables", "Auctionator.lua")
-        found.extend(sorted(glob.glob(pattern)))
+        for name, parts in locations.items():
+            if source in ("auto", name):
+                found.extend(sorted(glob.glob(os.path.join(os.path.expanduser(root), "_forever_", *parts))))
     return found
-
 
 def rank(rows, table, tier, sort):
     priced, unpriced = [], []
@@ -266,13 +354,15 @@ def turn_in(row):
     return f"{zone} {float(x):.1f}, {float(y):.1f}" if x and y else zone
 
 
-def scan_date(day, today):
-    date = (SCAN_DAY_0 + dt.timedelta(days=day)).strftime("%Y-%m-%d")
-    return date if day >= today else f"{date}, {today - day} day(s) ago"
+def scan_date(source, today):
+    when = source["when"]
+    date = when.strftime("%Y-%m-%d %H:%M" if source["name"] == "TSM" else "%Y-%m-%d")
+    age = (today - when.date()).days
+    return date if age <= 0 else f"{date}, {age} day(s) ago"
 
 
 def report(source, realm, tier, sort, priced, unpriced, top):
-    lines = [f"File saved {source['saved']}, realm {realm}, latest scan {source['scan']}. Tier {tier}, sorted by "
+    lines = [f"{source['name']} prices, file saved {source['saved']}, realm {realm}, latest scan {source['scan']}. Tier {tier}, sorted by "
              f"{'reputation per gold' if sort == 'rep' else 'total price'}. {len(priced)} available, "
              f"{len(unpriced)} not in the latest scan.", ""]
     rep_col, tier_col = sort == "rep" or tier == "all", tier == "all"
@@ -289,6 +379,8 @@ def report(source, realm, tier, sort, priced, unpriced, top):
             line += f" {r['rep']} | {r['rep_per_gold']:.0f} |"
         line += f" {turn_in(r)} |"
         lines.append(line)
+    if source["other_realms"]:
+        lines += ["", "Other realms in this file (--realm): " + ", ".join(source["other_realms"])]
     if unpriced:
         lines += ["", "Not in the latest scan: " + ", ".join(f"{u['writ']} ({u['missing']})" for u in unpriced)]
     return "\n".join(lines)
@@ -297,8 +389,10 @@ def report(source, realm, tier, sort, priced, unpriced, top):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     where = parser.add_mutually_exclusive_group()
-    where.add_argument("--file", help="Auctionator.lua (account SavedVariables)")
+    where.add_argument("--file", help="Auctionator.lua (account SavedVariables) or TSM's AppData.lua")
     where.add_argument("--wow-dir", help="World of Warcraft install folder containing _forever_")
+    parser.add_argument("--source", choices=("auto", "auctionator", "tsm"), default="auto",
+                        help="default: whichever has the more recent prices; ignored with --file")
     parser.add_argument("--tier", choices=TIERS, help="default: artisan, or all with --sort rep")
     parser.add_argument("--top", type=int, default=10)
     parser.add_argument("--sort", choices=("price", "rep"), default="price")
@@ -307,39 +401,27 @@ def main(argv=None):
     args = parser.parse_args(argv)
     tier = args.tier or ("all" if args.sort == "rep" else "artisan")
 
-    files = [args.file] if args.file else find_saved_variables(args.wow_dir)
+    files = [args.file] if args.file else find_files(args.source, args.wow_dir)
     if not files:
-        sys.exit("No _forever_ Auctionator.lua found. Pass --file or --wow-dir, or set WOW_DIR.")
-    today = (dt.datetime.now() - SCAN_DAY_0).days
-    rows = load_writs()
-    results = []
+        sys.exit("No _forever_ Auctionator.lua or TSM AppData.lua found. Pass --file or --wow-dir, or set WOW_DIR.")
+    loaded, errors = [], []
     for path in files:
         try:
-            saved = parse_lua(Path(path).read_bytes().decode("latin-1")).get("AUCTIONATOR_PRICE_DATABASE")
+            loaded.append(load_source(path, args.realm))
         except (OSError, ValueError) as error:
-            sys.exit(f"{path}: {error}")
-        if not isinstance(saved, dict):
-            sys.exit(f"{path}: no AUCTIONATOR_PRICE_DATABASE")
-        realms = {}
-        for name, blob in saved.items():
-            if isinstance(blob, bytes) and name != b"__dbversion":
-                label = name.decode("utf-8", "replace") if isinstance(name, bytes) else str(name)
-                if args.realm and label != args.realm:
-                    continue
-                try:
-                    table, latest = prices(blob)
-                except (ValueError, IndexError, struct.error) as error:
-                    sys.exit(f"{path}: realm {label}: {error}")
-                if latest is not None:
-                    realms[label] = (table, latest)
-        if not realms:
-            sys.exit(f"{path}: no price data" + (f" for realm {args.realm}" if args.realm else ""))
-        realm = max(realms, key=lambda r: (realms[r][1], len(realms[r][0])))
-        table, latest = realms[realm]
-        priced, unpriced = rank(rows, table, tier, args.sort)
-        source = {"file": str(path), "scan": scan_date(latest, today),
-                  "saved": dt.datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d %H:%M")}
-        results.append((source, realm, priced, unpriced))
+            errors.append(f"{path}: {error}")
+    if not loaded:
+        sys.exit("\n".join(errors))
+    for error in errors:
+        print(f"Skipped {error}", file=sys.stderr)
+    today = dt.date.today()
+    rows = load_writs()
+    results = []
+    for entry in freshest(loaded):
+        priced, unpriced = rank(rows, entry["table"], tier, args.sort)
+        source = {"name": entry["name"], "file": str(entry["path"]), "scan": scan_date(entry, today), "other_realms": entry["others"],
+                  "saved": dt.datetime.fromtimestamp(os.path.getmtime(entry["path"])).strftime("%Y-%m-%d %H:%M")}
+        results.append((source, entry["realm"], priced, unpriced))
     if args.json:
         print(json.dumps([{"source": s, "realm": r, "tier": tier, "sort": args.sort, "results": p[:args.top], "unpriced": u}
                           for s, r, p, u in results], indent=2, default=str))
