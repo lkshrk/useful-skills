@@ -55,6 +55,9 @@ per tick one list call for the states, then one small read per issue that is not
    is free.
 7. Add any problem with the worker system to <notes file>.
 8. Report to the owner in a few lines only what changed since the last tick; if nothing changed, one line.
+   After a merge, add the plan's count: merged, in progress, waiting, left. End with one status line: running
+   and waiting for what, with the time of the next check; or blocked, with the open questions in full; or
+   finished. An open question holds only the tasks that depend on it.
 Never mutate the cluster or write production data in a tick without the owner's go for that step.
 ```
 

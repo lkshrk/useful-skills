@@ -123,6 +123,18 @@ first. Re-delegate only when the silence continues: say so there, clear the dele
 A tick is finished only when no worker slot is free, or no unblocked issue of the plan without file overlap
 is left undelegated. Suggest ready issues outside the plan to the owner.
 
+### Keep going
+
+Work until every task of the plan is merged and verified, or the owner ends or limits the run. A merge, a
+finished wave or a report is not a stopping point.
+
+- An open question or a refused action holds only the tasks that depend on it. Carry on with the rest.
+- Before you end a turn, check that the recurring check and the question watcher are running, and that nothing
+  you can do now is left. Do not ask whether to continue with work the plan already covers.
+- Waiting looks like stopping from outside. End every turn with one status line: running and waiting for what,
+  with the time of the next check; or blocked, with the owner's open questions in full; or finished.
+- When the owner's limit ends the run ("stop after ABC-123"), say that you stopped because of it and what is left.
+
 ## 4. Review
 
 Every PR gets an independent review before merge. Briefs: `docs/reviewer-brief.md`.
@@ -182,7 +194,8 @@ Where bumps merge automatically, the release tag is the deployment: hold the tag
 
 After every event (delegation, PR opened, review verdict, merge, rollout verified, blocker) report in a
 few lines: what changed, what you verified and how, what you did not verify, what is next. One line when
-nothing changed. Keep a notes file of problems with the worker system: date, evidence, suggested change.
+nothing changed. After a merge, add the plan's count: merged, in progress, waiting, left. End with the status line
+from "Keep going". Keep a notes file of problems with the worker system: date, evidence, suggested change.
 
 Traps seen in practice, with their causes: `docs/tick.md`.
 
